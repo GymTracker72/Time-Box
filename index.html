@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-11-30-0902">
+<meta name="tb-build" content="2026-11-30-0935">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -1398,6 +1398,13 @@ body .odrow{display:flex;align-items:center;gap:8px;min-width:0}
 .nv .nvv{display:flex;align-items:center;gap:8px;min-width:0}
 .nv .nvp{position:relative;display:inline-flex;align-items:center;height:46px;padding:0 18px;border-radius:23px;background:var(--soft);font:600 19px/1 var(--body);color:var(--ink);white-space:nowrap}
 .nv .nvp.ro{opacity:.9}
+/* Mac e computer con mouse/trackpad: l'ora si scrive direttamente nella pillola (Safari su Mac non ha il selettore a tendina per l'ora) */
+@media (hover:hover) and (pointer:fine){
+.nv label.nvp:has(input[type=time]) span{display:none}
+.nv label.nvp input[type=time]{opacity:1!important;position:static!important;inset:auto!important;width:auto!important;min-width:4.2em;height:auto!important;font:600 19px/1 var(--body)!important;color:var(--ink)!important;text-align:center;cursor:text;outline:none;-webkit-appearance:none;appearance:none}
+.nv label.nvp input[type=time]::-webkit-calendar-picker-indicator{display:none}
+.nv label.nvp:has(input[type=time]):focus-within{box-shadow:0 0 0 2px var(--blue)}
+}
 .nv .nvp input,.nv .nvp select{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;background:transparent;font-size:16px;cursor:pointer}
 .nv .nvx2{border:0;background:var(--soft);color:var(--ink);width:36px;height:36px;border-radius:50%;font:700 20px/1 var(--body);cursor:pointer}
 .nv .nvs{font:800 20px/1.2 var(--body);color:var(--muted);padding:14px 10px 0}
