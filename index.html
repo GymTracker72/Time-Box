@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-11-30-0813">
+<meta name="tb-build" content="2026-11-30-0902">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -3661,7 +3661,7 @@ function renderStorico(){
     (all.length?'<div style="display:flex;flex-direction:column;gap:8px">'+h+'</div>':'<div class="sub" style="padding:16px 0">Qui finiscono le voci completate. Per ora non ce n\'è nessuna.</div>');
 }
 /* riga in modalità selezione: cerchio a sinistra, niente scorrimento per cancellare */
-function selRow(i){var on=!!(ui.vsel&&ui.vsel[i.id]);return '<div class="sw vs"><button type="button" class="it swit'+(on?' on':'')+'" data-act="vsel-it" data-id="'+i.id+'" aria-pressed="'+on+'"><span class="vck'+(on?' on':'')+'" aria-hidden="true">'+(on?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span><span class="bd'+(i.pr?'':' none')+'">'+(i.pr||'?')+'</span>'+(i.area?'<span class="dot '+i.area+'"></span>':'<span style="width:9px;flex:none"></span>')+'<span class="tt">'+esc(i.text)+'</span><span class="rt">'+(i.due?'<span>'+ddmm(i.due)+'</span>':'')+'</span></button></div>'}
+function vselRow(i){var on=!!(ui.vsel&&ui.vsel[i.id]);return '<div class="sw vs"><button type="button" class="it swit'+(on?' on':'')+'" data-act="vsel-it" data-id="'+i.id+'" aria-pressed="'+on+'"><span class="vck'+(on?' on':'')+'" aria-hidden="true">'+(on?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span><span class="bd'+(i.pr?'':' none')+'">'+(i.pr||'?')+'</span>'+(i.area?'<span class="dot '+i.area+'"></span>':'<span style="width:9px;flex:none"></span>')+'<span class="tt">'+esc(i.text)+'</span><span class="rt">'+(i.due?'<span>'+ddmm(i.due)+'</span>':'')+'</span></button></div>'}
 function vselIds(){var all=todoList(),m=ui.vsel||{};return all.filter(function(i){return m[i.id]}).map(function(i){return i.id})}
 function vselBar(){var n=vselIds().length,dis=n?'':' disabled';
   return '<div class="vsbar" role="toolbar" aria-label="Azioni sulle voci selezionate"><div class="vsn">'+(n?(n===1?'1 voce selezionata':n+' voci selezionate'):'Seleziona le voci')+'</div><div class="vsbt">'+
@@ -3692,7 +3692,7 @@ function vsHtml(sh){
 function renderVoci(){
   var all0=todoList(),nowMs=Date.now(),vf='',all=all0,sel=!!ui.vsel;
   document.body.classList.toggle('vsel',sel);
-  var row=sel?selRow:quickRow;
+  var row=sel?vselRow:quickRow;
   var chips='<div class="vchips"><button type="button" class="vch'+(!vf?' on':'')+'" data-act="vf" data-v="">Tutte</button>'+AK.map(function(a){return '<button type="button" class="vch'+(vf===a?' on':'')+'" data-act="vf" data-v="'+a+'"><i class="dot '+a+'"></i>'+AREAS[a]+'</button>'}).join('')+'</div>';
   var tdv=isoOf(new Date()),lsv=st.days[tdv]?todayLoose(st.days[tdv]):[];
   document.getElementById('voci').innerHTML=(all.length?'<div class="vtop">'+(sel?'<button type="button" class="vselb" data-act="vsel-all">'+(vselIds().length===all.length?'Deseleziona tutto':'Seleziona tutto')+'</button>':'<span></span>')+'<button type="button" class="vselb b" data-act="vsel-tog">'+(sel?'Fine':'Seleziona')+'</button></div>':'')+'<h1 class="vt2">Da programmare<span>'+all.length+'</span></h1>'+(lsv.length&&!sel?'<button type="button" class="obtn p vfill" data-act="fill-day-today">Metti in fila da adesso '+(lsv.length===1?'la voce':'le '+lsv.length+' voci')+' di oggi</button>':'')+'<section class="oquick">'+
