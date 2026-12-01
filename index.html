@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-01-1923">
+<meta name="tb-build" content="2026-12-01-1942">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -5456,9 +5456,21 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
   var t=e.target;if(!t||!t.getAttribute||t.getAttribute('data-ic')!=='wr')return;
   var w=Object.assign({},icCfg().wr),k=t.getAttribute('data-k');if(t.value)w[k]=t.value;else delete w[k];st.ic.wr=w;save();icShow();icQueue(800)});
-setInterval(function(){if(!document.hidden&&icOn()&&Date.now()-ic.at>300000)icImport()},60000);
+/* aggiornamento automatico dal Calendario Apple: ogni 30 s (app aperta) e al ritorno nell'app si confronta il "ctag" dei calendari
+   scelti (cambia a ogni modifica fatta su iPhone, Mac o iCloud.com); solo se cambia si rileggono gli eventi */
+ic.ctag={};ic.chk=0;
+async function icCheck(){
+  var c=icCfg();if(!icOn()||!c.rd.length||ic.busy||ic.chk)return;ic.chk=1;
+  try{var r=await icCall('GET','/icloud/calendars'),m={},ch=false;
+    (r.calendars||[]).forEach(function(x){if(c.rd.indexOf(x.href)>=0){m[x.href]=x.ctag||'';if(ic.ctag[x.href]!==m[x.href])ch=true}});
+    if(ch||Date.now()-ic.at>900000){var a0=ic.at;await icImport();if(ic.at>a0)ic.ctag=m}}
+  catch(e){if(e&&e.code==='nocon')icNocon()}
+  finally{ic.chk=0}}
+setInterval(function(){if(!document.hidden&&icOn())icCheck()},30000);
 setInterval(function(){if(!document.hidden&&icOn()&&!ui.sheet&&!typing()&&Date.now()-(ic.pat||0)>300000)icPush()},60000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&icOn()&&Date.now()-ic.at>120000)setTimeout(icImport,900)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&icOn())setTimeout(icCheck,700)});
+window.addEventListener('pageshow',function(){if(icOn())setTimeout(icCheck,700)});
+window.addEventListener('focus',function(){if(icOn()&&Date.now()-(ic.fx||0)>5000){ic.fx=Date.now();setTimeout(icCheck,700)}});
 function calLogin(then){
   if(!(window.google&&google.accounts&&google.accounts.oauth2)){toast('Carico l\'accesso Google, riprova tra un attimo');gdLoad().catch(function(){});return}
   gcAsk('').then(function(){calSet(1);cs.st='busy';cs.auth=false;calShow();calSync()}).catch(function(e){cs.st='err';cs.auth=false;cs.msg=(e&&e.message)||'accesso non riuscito.';calShow()})}
