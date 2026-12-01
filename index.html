@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-01-1719">
+<meta name="tb-build" content="2026-12-01-1735">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -5287,6 +5287,9 @@ async function icImport(){
     (r.events||[]).forEach(function(e){
       if(e.timeboxId)return;
       var nm=icName(e.calendar),id='i'+calHash((e.uid||'')+'|'+(e.recurrenceId||'')+'|'+e.calendar);
+      if(!e.allDay&&e.start&&e.end&&e.recurrenceId){/* ripetizione con fine = fine della serie (es. Nuoto Greta fino a luglio): durata = orario di fine dello stesso giorno */
+        var ra=new Date(e.start),rb=new Date(e.end);
+        if(rb-ra>86400000){var nb=new Date(ra);nb.setHours(rb.getHours(),rb.getMinutes(),0,0);if(nb<=ra)nb.setDate(nb.getDate()+1);e.end=nb.toISOString()}}
       if(!e.allDay&&e.start&&e.end)icAllDay(e);
       if(e.allDay){ad.push({id:id,title:e.title||'Senza titolo',from:e.startDate,to:addDays(e.endDate,-1),cal:nm,src:'ic'});n++;return}
       var sl=extSlots({start:{dateTime:e.start},end:{dateTime:e.end}});
