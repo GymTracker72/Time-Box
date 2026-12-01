@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-01-1735">
+<meta name="tb-build" content="2026-12-01-1823">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -5647,13 +5647,15 @@ function quickAdd(){var oi=document.getElementById('ogginew');if(!oi)return fals
   oi.value='';capAdd(ot);render();return true}
 document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='ogginew')quickAdd()});
 /* scorrimento orizzontale in Oggi: sinistra = giorno dopo, destra = giorno prima */
-(function(){var x0=0,y0=0,xl=0,yl=0,t0=0,ok=false,drag=false,el=null;
+(function(){var x0=0,y0=0,xl=0,yl=0,t0=0,ok=false,drag=false,el=null,wk=false;
   function reset(){if(el){el.style.transition='transform .18s,opacity .18s';el.style.transform='';el.style.opacity=''}drag=false}
   function start(e){
     ok=false;drag=false;if(!{oggi:1,plan:1,sett:1,mese:1,anno:1}[ui.mode]||ui.sheet||document.getElementById('quote')||e.touches.length!==1)return;
     var tg=e.target;if(tg.closest&&tg.closest('.swit,.swdel,.sw,.rz,.cb,input,textarea,select,#sheet,#toast,#clipbar'))return;
     var p=e.touches[0];
-    el=document.getElementById(ui.mode==='plan'?'plancols':ui.mode);x0=xl=p.clientX;y0=yl=p.clientY;t0=Date.now();ok=true}
+    /* sulla fila dei giorni in Pianifica lo scorrimento cambia settimana */
+    wk=ui.mode==='plan'&&!!(tg.closest&&tg.closest('.pstrip'));
+    el=wk?tg.closest('.pstrip'):document.getElementById(ui.mode==='plan'?'plancols':ui.mode);x0=xl=p.clientX;y0=yl=p.clientY;t0=Date.now();ok=true}
   function move(e){
     if(!ok)return;var p=e.touches[0];xl=p.clientX;yl=p.clientY;var dx=xl-x0,dy=yl-y0;
     if(!drag){if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.2){drag=true;if(el)el.style.transition='none'}else if(Math.abs(dy)>Math.abs(dx)*1.2&&Math.abs(dy)>14){ok=false;return}}
@@ -5666,7 +5668,7 @@ document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='ogg
     if(dt0>1500||(Math.abs(dx)<40&&!flick)||Math.abs(dx)<Math.abs(dy)*1.1)return;
     var sg=dx<0?1:-1,md=ui.mode,msg;
     if(md==='mese'&&!ui.mdet&&!touchLand())return;
-    if(md==='sett'){st.date=addDays(st.date,7*sg);msg=periodLabel('R',st.date)}
+    if(md==='sett'||(md==='plan'&&wk)){st.date=addDays(st.date,7*sg);msg=periodLabel('R',st.date)}
     else if(md==='mese'){st.date=isoOf(new Date(+st.date.slice(0,4),+st.date.slice(5,7)-1+sg,1));msg=periodLabel('O',st.date.slice(0,7)+'-01')}
     else if(md==='anno'){st.date=isoOf(new Date(+st.date.slice(0,4)+sg,+st.date.slice(5,7)-1,1));msg='Anno '+st.date.slice(0,4)}
     else{st.date=addDays(st.date,sg);if(md==='oggi')ui.oggiNav=st.date!==isoOf(new Date())?1:0;var dt=parse(st.date);msg=DOW[dt.getDay()]+' '+dt.getDate()+' '+MON[dt.getMonth()]+(st.date===isoOf(new Date())?' (oggi)':'')}
