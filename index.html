@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-11-30-0935">
+<meta name="tb-build" content="2026-12-01-0923">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -1539,8 +1539,8 @@ body.kbd .sheet-bg .sheet{max-height:100%!important}
 
   <section class="card" id="closecard" hidden><h2>Chiusura della giornata</h2><div class="in" id="close"></div></section>
 
-  <h2 class="gsh" id="gsh">Google</h2>
-  <section class="gset" id="gset" aria-label="Google">
+  <h2 class="gsh" id="gsh">Google e iCloud</h2>
+  <section class="gset" id="gset" aria-label="Google e iCloud">
   <details class="foot" id="mapsd"><summary><span class="gic" style="background:#34a853"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span>Google Maps</span></summary>
     <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px">
       <div class="sub">Indirizzi e tempo di percorrenza con il traffico, come in Google Maps. Serve una chiave API Google con «Places API (New)» e «Routes API» abilitate. Nella console limitala al sito gymtracker72.github.io.</div>
@@ -1549,6 +1549,7 @@ body.kbd .sheet-bg .sheet{max-height:100%!important}
     </div>
   </details>
   <details class="foot" id="cald" hidden><summary><span class="gic" style="background:#ff3b30"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="gtx"><b>Google Calendar</b><i>Eventi e avvisi</i></span><svg class="gch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></summary><div id="calbox" style="display:flex;flex-direction:column;gap:8px;padding-top:8px"></div></details>
+  <details class="foot" id="icd" hidden><summary><span class="gic" style="background:#8e8e93"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15h6"/></svg></span><span class="gtx"><b>Calendario Apple</b><i>iCloud, senza Google</i></span><svg class="gch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></summary><div id="icbox" style="display:flex;flex-direction:column;gap:8px;padding-top:8px"></div></details>
   <details class="foot" id="footd">
     <summary><span class="gic" style="background:#2f6188"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/></svg></span><span class="gtx"><b>Google Drive</b><i>Dati, esporta, importa</i></span><svg class="gch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></summary>
     <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px">
@@ -1655,7 +1656,7 @@ function load(){
 }
 var lastJson='';
 function sigOf(){var b=JSON.stringify(newDay()),d={};Object.keys(st.days).forEach(function(k){if(JSON.stringify(st.days[k])!==b)d[k]=st.days[k]});return JSON.stringify({hours:st.hours,dump:st.dump,days:d,goals:st.goals,rev:st.rev||{},rec:st.rec||{},cal:st.cal||{}})}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));var s=sigOf();if(s!==lastJson){if(lastJson){lsSet(UK,Date.now());if(dv.on)dvQueue(1500);if(calOn())calQueue(4000)}lastJson=s;dvShow()}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));var s=sigOf();if(s!==lastJson){if(lastJson){lsSet(UK,Date.now());if(dv.on)dvQueue(1500);if(calOn())calQueue(4000);if(icOn())icQueue(5000)}lastJson=s;dvShow()}}catch(e){}}
 function newDay(){return {tops:{L:null,F:null,P:null},frog:null,closed:false,rana:{result:'',needs:'',link:''},blocks:[],prog:[],deleg:[],review:{ok:'',fav:'',tomorrow:''}}}
 function day(d){d=d||st.date;if(!st.days[d])st.days[d]=newDay();return st.days[d]}
 function item(id){for(var i=0;i<st.dump.length;i++)if(st.dump[i].id===id)return st.dump[i];return null}
@@ -1936,7 +1937,7 @@ var PRW={A:'Top',B:'minore',C:'nessuna',D:'delega',E:'elimina'};
 var PRM={A:'conseguenze rilevanti',B:'conseguenze minori',C:'nessuna conseguenza',D:'da delegare',E:'da eliminare','':'da classificare'};
 function dayBar(){var b=document.getElementById('daybar'),bx=document.getElementById('phead');if(!b||!bx)return;var r=bx.getBoundingClientRect();b.classList.toggle('on',ui.mode==='plan'&&r.bottom<8)}
 window.addEventListener('scroll',dayBar,{passive:true});
-function hbtns(){var o=!!ui.hmenu;return '<span class="hbt"><button type="button" class="prbtn'+(o?' on':'')+'" data-act="hm-tog" aria-label="Strumenti" aria-expanded="'+o+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg></button>'+(o?'<div class="hmn" role="menu"><button type="button" role="menuitem" data-act="search-open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Cerca</span></button><button type="button" role="menuitem" data-act="filter-open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>Filtra i calendari</span></button><button type="button" role="menuitem" data-act="goto-week" data-d="'+st.date+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Settimana</span></button><button type="button" role="menuitem" data-act="mo-detail" data-d="'+st.date.slice(0,7)+'-01"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.4 5 5.6.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.6-.8z"/></svg><span>Priorità del mese</span></button><button type="button" role="menuitem" data-act="stats-open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg><span>Statistiche</span></button><button type="button" role="menuitem" data-act="hm-print" aria-expanded="'+(ui.hmenu===2)+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3.5h10V9"/><path d="M7 17.5H5.5A1.5 1.5 0 0 1 4 16v-5.5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-1.5 1.5H17"/><rect x="7" y="14" width="10" height="6.5" rx="1"/></svg><span style="flex:1">Stampa</span><span class="hmch">'+(ui.hmenu===2?'\u2304':'\u203a')+'</span></button>'+(ui.hmenu===2?'<button type="button" role="menuitem" class="hmsub" data-act="print-open" data-s="day"><span>Giorno</span></button><button type="button" role="menuitem" class="hmsub" data-act="print-open" data-s="sett"><span>Settimana</span></button><button type="button" role="menuitem" class="hmsub" data-act="print-open" data-s="mese"><span>Mese</span></button><button type="button" role="menuitem" class="hmsub" data-act="print-open" data-s="anno"><span>Anno</span></button>':'')+'<button type="button" role="menuitem" data-act="gset-open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/></svg><span>Google e dati</span></button></div>':'')+'</span>'}
+function hbtns(){var o=!!ui.hmenu;return '<span class="hbt"><button type="button" class="prbtn'+(o?' on':'')+'" data-act="hm-tog" aria-label="Strumenti" aria-expanded="'+o+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg></button>'+(o?'<div class="hmn" role="menu"><button type="button" role="menuitem" data-act="search-open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Cerca</span></button><button type="button" role="menuitem" data-act="filter-open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>Filtra i calendari</span></button><button type="button" role="menuitem" data-act="goto-week" data-d="'+st.date+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Settimana</span></button><button type="button" role="menuitem" data-act="mo-detail" data-d="'+st.date.slice(0,7)+'-01"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.4 5 5.6.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.6-.8z"/></svg><span>Priorità del mese</span></button><button type="button" role="menuitem" data-act="stats-open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg><span>Statistiche</span></button><button type="button" role="menuitem" data-act="hm-print" aria-expanded="'+(ui.hmenu===2)+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3.5h10V9"/><path d="M7 17.5H5.5A1.5 1.5 0 0 1 4 16v-5.5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-1.5 1.5H17"/><rect x="7" y="14" width="10" height="6.5" rx="1"/></svg><span style="flex:1">Stampa</span><span class="hmch">'+(ui.hmenu===2?'\u2304':'\u203a')+'</span></button>'+(ui.hmenu===2?'<button type="button" role="menuitem" class="hmsub" data-act="print-open" data-s="day"><span>Giorno</span></button><button type="button" role="menuitem" class="hmsub" data-act="print-open" data-s="sett"><span>Settimana</span></button><button type="button" role="menuitem" class="hmsub" data-act="print-open" data-s="mese"><span>Mese</span></button><button type="button" role="menuitem" class="hmsub" data-act="print-open" data-s="anno"><span>Anno</span></button>':'')+'<button type="button" role="menuitem" data-act="gset-open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/></svg><span>Google, iCloud e dati</span></button></div>':'')+'</span>'}
 document.addEventListener('click',function(e){if(ui.hmenu&&!(e.target.closest&&e.target.closest('.hbt'))){ui.hmenu=0;try{render()}catch(x){}}},true);
 function calSeg(M){
   return '<div class="cseg" role="tablist" aria-label="Vista del calendario">'+[['plan','Giorno'],['sett','Settimana'],['mese','Mese'],['anno','Anno']].map(function(x){return '<button type="button" role="tab" data-act="mode" data-m="'+x[0]+'" aria-selected="'+(x[0]===M)+'"'+(x[0]===M?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'}
@@ -2018,7 +2019,7 @@ function render(){
   if(M==='plan'||M==='sett'||M==='mese'||M==='anno')ui.lastCal=M;
   [].forEach.call(document.querySelectorAll('.tabs button'),function(b){var m=b.getAttribute('data-m');b.classList.toggle('on',b.hasAttribute('data-cal')?(M==='plan'||M==='sett'||M==='mese'||M==='anno'):m===M)});
   [].forEach.call(document.querySelectorAll('.cseg button'),function(b){b.classList.toggle('on',b.getAttribute('data-m')===M)});
-  renderSheet();fitTitles();calShow();
+  renderSheet();fitTitles();calShow();icShow();
   if(M==='oggi')renderOggi(d);if(M==='sett')renderSett();if(M==='mese')renderMese();if(M==='anno')renderAnno();if(M==='stampa')renderStampa();if(M==='voci')renderVoci();if(M==='storico')renderStorico();if(M==='obj')renderObj();
   if(ui.scroll){ui.scroll=false;try{document.getElementById('bf').scrollIntoView({block:'center'})}catch(e){}}
   document.getElementById('bmsg').innerHTML=ui.msg?'<div class="note">'+esc(ui.msg)+'</div>':'';
@@ -2463,7 +2464,7 @@ function renderAnno(){
   /* l'anno come agenda: per ogni mese i periodi (tutto il giorno su più giorni), le date fisse e le Top 3 Priorities del mese */
   var mS=function(m){return y+'-'+pad(m)+'-01'},mE=function(m){return isoOf(new Date(+y,m,0))};
   var rng=function(f,t){var a=parse(f),b=parse(t);return a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()?a.getDate()+' – '+b.getDate()+' '+MON[b.getMonth()].slice(0,3):a.getDate()+' '+MON[a.getMonth()].slice(0,3)+' – '+b.getDate()+' '+MON[b.getMonth()].slice(0,3)};
-  var exAd=impCfg().on?(ex.ad||[]).filter(function(e){return calHid().indexOf(e.cal)<0}):[];
+  var exAd=adExtAll().filter(function(e){return calHid().indexOf(e.cal)<0});
   h+='<div class="ag">';
   for(var m=1;m<=12;m++){
     var cur=y===ty&&m===tm,a0=mS(m),a1=mE(m);
@@ -3044,7 +3045,7 @@ function groupOk(){
 function filterHtml(){
   var h=calHid(),tb=h.indexOf('\u0001tb')<0;
   function row(k,lab,on,dot){return '<button type="button" class="arow" data-act="filter-tog" data-k="'+esc(k)+'" role="switch" aria-checked="'+on+'"><span class="an">'+esc(lab)+'</span><span class="av" style="font-size:20px;color:var(--ink)">'+(on?'\u2713':'')+'</span></button>'}
-  var cals=impCfg().on?ex.cals:[];
+  var cals=(impCfg().on?ex.cals:[]).concat(icOn()?icCfg().cals.filter(function(c){return icCfg().rd.indexOf(c.href)>=0}):[]).filter(function(c,i,a){return a.map(function(x){return x.name}).indexOf(c.name)===i});
   return '<div class="sheet-bg" data-act="sheet-bg"><div class="sheet prep bs jb" role="dialog" aria-label="Calendari"><div class="shd"><span class="sht">Calendari</span><button type="button" class="shl c" data-act="sheet-close">Chiudi</button></div>'+
     '<div class="arows">'+row('\u0001tb','Time Box',tb)+cals.map(function(c){return row(c.name,c.name,h.indexOf(c.name)<0)}).join('')+'</div>'+
     (cals.length?'':'<div class="sub">Gli altri calendari compaiono qui quando colleghi Google Calendar e attivi l\'importazione, in fondo alla pagina.</div>')+'</div></div>'}
@@ -3080,7 +3081,7 @@ function searchRes(q){
   var today=isoOf(new Date()),out=[],seen={};
   function dl(d){return DOW[parse(d).getDay()].slice(0,3)+' '+ddmm(d)+(d.slice(0,4)!==today.slice(0,4)?' '+d.slice(0,4):'')}
   Object.keys(st.days).forEach(function(k){(st.days[k].blocks||[]).forEach(function(b){var it=b.ref&&item(b.ref),tx=(b.title||'')+' '+(it&&it.notes?it.notes.map(function(n){return n.x}).join(' '):'');if(tx.toLowerCase().indexOf(q)<0)return;seen[b.ref||'']=1;out.push({d:k,k:'b',id:b.id,t:b.title,w:slotLab(b.s)})})});
-  Object.keys(ex.by||{}).forEach(function(k){(ex.by[k]||[]).forEach(function(e){if((e.title||'').toLowerCase().indexOf(q)<0)return;out.push({d:k,k:'x',id:e.id,t:e.title,w:slotLab(e.s)})})});
+  [ex.by||{},icOn()?ic.by:{}].forEach(function(B){Object.keys(B).forEach(function(k){(B[k]||[]).forEach(function(e){if((e.title||'').toLowerCase().indexOf(q)<0)return;out.push({d:k,k:'x',id:e.id,t:e.title,w:slotLab(e.s)})})})});
   st.dump.forEach(function(i){if(i.status==='discard'||seen[i.id])return;var tx=i.text+' '+(i.notes?i.notes.map(function(n){return n.x}).join(' '):'');if(tx.toLowerCase().indexOf(q)<0)return;out.push({d:i.due||'',k:'i',id:i.id,t:i.text,w:i.due?'scade':'senza data'})});
   var up=out.filter(function(r){return r.d>=today||!r.d}).sort(function(a,b){return (a.d||'9')<(b.d||'9')?-1:1}),pa=out.filter(function(r){return r.d&&r.d<today}).sort(function(a,b){return a.d<b.d?1:-1});
   var all=up.concat(pa).slice(0,60);
@@ -4448,7 +4449,7 @@ document.addEventListener('click',function(e){
     case 'g-login':gdLogin();return;
     case 'view-ext':var xe=extFind(t.getAttribute('data-id'));if(!xe)return;
       if(xe.w&&xe.one&&xe.eid){var xk=null;Object.keys(ex.by).some(function(k){return (ex.by[k]||[]).indexOf(xe)>=0&&(xk=k)});ui.sheet={mode:'ext',id:xe.id,date:xk||st.date,from:xk||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,cid:xe.cid,eid:xe.eid,loc:xe.loc||'',err:''};break}
-      toast(xe.title+' \u00b7 '+slotLab(xe.s)+'\u2013'+slotLab(xe.s+xe.n)+(xe.cal?' \u00b7 '+xe.cal:'')+' (Google Calendar, sola lettura)');return;
+      toast(xe.title+' \u00b7 '+slotLab(xe.s)+'\u2013'+slotLab(xe.s+xe.n)+(xe.cal?' \u00b7 '+xe.cal:'')+(xe.src==='ic'?' (Calendario Apple, sola lettura)':' (Google Calendar, sola lettura)'));return;
     case 'ext-save':extSaveSheet();return;
     case 'ext-del':if(ui.sheet&&ui.sheet.mode==='ext'){if(!ui.sheet.ask){ui.sheet.ask=1;break}extDelSheet();return}break;
     case 'imp-tog':impTog();return;
@@ -4572,7 +4573,7 @@ function mapLinks(loc,cls,ll){if(!loc||!loc.trim())return '';loc=loc.trim();
 function mapIcon(loc,ll){if(!loc||!loc.trim())return '';return '<a href="'+mapUrl(loc.trim(),0,ll)+'" target="_blank" rel="noopener" class="mapi" aria-label="Apri in Mappe"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a>'}
 function adList(){if(!Array.isArray(st.ad))st.ad=[];return st.ad}
 function adOn(x){return adList().filter(function(e){return e.from<=x&&x<=(e.to||e.from)}).sort(function(a,b){return a.from<b.from?-1:a.from>b.from?1:0})}
-function adExtOn(x){if(!impCfg().on)return [];var h=calHid();return (ex.ad||[]).filter(function(e){return e.from<=x&&x<=e.to&&h.indexOf(e.cal)<0})}
+function adExtOn(x){var h=calHid();return adExtAll().filter(function(e){return e.from<=x&&x<=e.to&&h.indexOf(e.cal)<0})}
 function adDays(a,b){return Math.round((parse(b)-parse(a))/864e5)+1}
 function adLab(d){var x=parse(d);return DOW[x.getDay()].slice(0,3)+' '+x.getDate()+' '+MON[x.getMonth()].slice(0,3)}
 function adCol(a){return {L:'var(--blue)',F:'var(--green)',P:'var(--red)'}[a]||'var(--grey)'}
@@ -5195,8 +5196,9 @@ function impCfg(){var c=st.cal||{},i=c.imp||{};return {on:i.on!==0,ids:Array.isA
 function impSet(o){if(!st.cal)st.cal={};var c=impCfg();st.cal.imp={on:('on' in o?o.on:c.on)?1:0,ids:'ids' in o?o.ids:c.ids};save()}
 function extKey(d){var k=null;Object.keys(st.days).some(function(x){if(st.days[x]===d){k=x;return true}});return k}
 function calHid(){return Array.isArray((st.cal||{}).hid)?st.cal.hid:[]}
-function extOf(d){var k=extKey(d);if(!k||!impCfg().on)return [];var h=calHid();return (ex.by[k]||[]).filter(function(e){return h.indexOf(e.cal)<0})}
-function extFind(id){var r=null;Object.keys(ex.by).some(function(k){return (ex.by[k]||[]).some(function(b){if(b.id===id){r=b;return true}})});return r}
+function extOf(d){var k=extKey(d);if(!k)return [];var h=calHid(),g=impCfg().on?(ex.by[k]||[]):[],a=icOn()?(ic.by[k]||[]):[];return g.concat(a).filter(function(e){return h.indexOf(e.cal)<0})}
+function adExtAll(){return (impCfg().on?(ex.ad||[]):[]).concat(icOn()?(ic.ad||[]):[])}
+function extFind(id){var r=null;[ex.by,ic.by].some(function(B){return Object.keys(B).some(function(k){return (B[k]||[]).some(function(b){if(b.id===id){r=b;return true}})})});return r}
 function extSave(){try{localStorage.setItem(EXK,JSON.stringify({by:ex.by,ad:ex.ad||[],cals:ex.cals,at:ex.at}))}catch(e){}}
 function extRender(){if(ui.mode==='plan'||ui.mode==='oggi'||ui.mode==='sett'){try{rSoft()}catch(e){}}}
 function extSlots(ev){
@@ -5245,6 +5247,149 @@ function impCal(id){
 setInterval(function(){if(!document.hidden&&impCfg().on&&Date.now()-ex.at>300000)impRun()},60000);
 setInterval(function(){if(!document.hidden&&calOn()&&gcHas()&&!ui.sheet&&!typing()&&Date.now()-(cs.at||0)>120000)calSync()},60000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&impCfg().on&&Date.now()-ex.at>120000)setTimeout(impRun,800)});
+/* ---- Calendario Apple (iCloud) tramite il servizio Time Box (Cloudflare Worker timebox-icloud) ----
+   Import: gli eventi dei calendari iCloud scelti compaiono come blocchi grigi di sola lettura.
+   Invio: i blocchi dei prossimi CWIN giorni vanno sui calendari iCloud scelti (uno per area o uno predefinito), con gli avvisi.
+   Il servizio riconosce l'utente dal token Google: ogni utente vede solo il proprio iCloud. */
+var ICW='https://timebox-icloud.audino-giovanni.workers.dev',ICK='timebox-icx';
+var ic={by:{},ad:[],at:0,busy:false,msg:'',st:'',err:'',fid:'',pbusy:false,again:false,timer:0,pat:0,pmsg:'',pst:'',del:false,last:''};
+try{var _i=JSON.parse(localStorage.getItem(ICK)||'null');if(_i&&_i.by){ic.by=_i.by;ic.ad=_i.ad||[];ic.at=_i.at||0}}catch(e){}
+function icSave(){try{localStorage.setItem(ICK,JSON.stringify({by:ic.by,ad:ic.ad,at:ic.at}))}catch(e){}}
+function icCfg(){var c=st.ic||{};return {on:c.on===1,acct:c.acct||'',cals:Array.isArray(c.cals)?c.cals:[],rd:Array.isArray(c.rd)?c.rd:[],wr:(c.wr&&typeof c.wr==='object')?c.wr:{}}}
+function icOn(){return GDon()&&icCfg().on}
+function icName(h){var x=icCfg().cals.filter(function(c){return c.href===h})[0];return x?x.name:'iCloud'}
+function icWrList(){var w=icCfg().wr,o=[];['def','L','F','P'].forEach(function(k){if(w[k]&&o.indexOf(w[k])<0)o.push(w[k])});return o}
+async function icCall(m,path,body,q,n){
+  var t=await gdTok(),u=new URL(path,ICW);if(q)Object.keys(q).forEach(function(k){u.searchParams.set(k,q[k])});
+  var r;
+  try{r=await fetch(u.href,{method:m,headers:Object.assign({Authorization:'Bearer '+t},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined})}
+  catch(e){throw {code:'net',message:'servizio iCloud non raggiungibile.'}}
+  var j=await r.json().catch(function(){return {}});
+  if(r.status===401&&/Google/.test(j.error||'')&&!n){gdDrop();return icCall(m,path,body,q,1)}
+  if(!r.ok)throw {code:r.status===409&&/non collegato/.test(j.error||'')?'nocon':r.status===401?'auth':'http',status:r.status,message:j.error||('iCloud ('+r.status+')')};
+  return j}
+function icRange(){var f=new Date();f.setHours(0,0,0,0);var t=new Date(f);t.setDate(t.getDate()+CWIN+1);return {from:f.toISOString(),to:t.toISOString()}}
+function icNocon(){if(!st.ic)st.ic={};st.ic.on=0;ic.by={};ic.ad=[];ic.at=0;icSave();save();icShow();extRender();toast('Calendario Apple scollegato: ricollegalo da Pianifica')}
+
+/* import: eventi iCloud -> blocchi grigi di sola lettura */
+async function icImport(){
+  var c=icCfg();if(!icOn()||ic.busy)return;
+  if(!c.rd.length){ic.by={};ic.ad=[];ic.msg='nessun calendario scelto';icSave();icShow();extRender();return}
+  ic.busy=true;icShow();
+  try{
+    var r=await icCall('GET','/icloud/events',null,Object.assign(icRange(),{cals:c.rd.join(',')})),by={},ad=[],n=0;
+    (r.events||[]).forEach(function(e){
+      if(e.timeboxId)return;
+      var nm=icName(e.calendar),id='i'+calHash((e.uid||'')+'|'+(e.recurrenceId||'')+'|'+e.calendar);
+      if(e.allDay){ad.push({id:id,title:e.title||'Senza titolo',from:e.startDate,to:addDays(e.endDate,-1),cal:nm,src:'ic'});n++;return}
+      var sl=extSlots({start:{dateTime:e.start},end:{dateTime:e.end}});
+      sl.forEach(function(u){(by[u.k]=by[u.k]||[]).push({id:id+'_'+u.k,s:u.s,n:u.n,title:e.title||'Senza titolo',loc:e.location||'',cal:nm,kind:'ext',w:0,one:sl.length===1?1:0,src:'ic'})});
+      if(sl.length)n++});
+    Object.keys(by).forEach(function(k){by[k].sort(function(a,b){return a.s-b.s})});
+    ic.by=by;ic.ad=ad;ic.at=Date.now();
+    ic.msg=n+(n===1?' evento':' eventi')+((r.errors||[]).length?' · '+r.errors.length+(r.errors.length===1?' calendario non letto':' calendari non letti'):'');icSave()
+  }catch(e){if(e&&e.code==='nocon'){ic.busy=false;icNocon();return}ic.msg=(e&&e.message)||'errore'}
+  finally{ic.busy=false;icShow();extRender()}}
+
+/* invio: blocchi Time Box -> calendari iCloud (stessi eventi preparati per Google, con avvisi e tutto il giorno) */
+function icQueue(ms){if(!icOn()||!icWrList().length)return;clearTimeout(ic.timer);ic.timer=setTimeout(icPush,ms)}
+async function icPush(){
+  if(!icOn())return;var c=icCfg(),wl=icWrList();if(!wl.length)return;
+  if(dv.on&&!dv.okOnce)return;
+  if(ic.pbusy){ic.again=true;return}
+  ic.pbusy=true;ic.pst='busy';ic.pmsg='';icShow();
+  try{
+    var want=calWant(),W={},AR={'9':'L','10':'F','11':'P'};
+    Object.keys(want).forEach(function(k){var ev=want[k],ar=AR[ev.colorId]||'',cal=c.wr[ar]||c.wr.def;if(!cal)return;
+      W[k]={ev:ev,ar:ar,cal:cal,h:calHash(ev.extendedProperties.private.h+'|'+cal)}});
+    var r=await icCall('GET','/icloud/events',null,Object.assign(icRange(),{cals:wl.join(',')})),rem={},dup=[],jobs=[],n={i:0,u:0,d:0};
+    (r.events||[]).forEach(function(e){if(!e.timeboxId)return;if(rem[e.timeboxId])dup.push(e);else rem[e.timeboxId]=e});
+    if((r.errors||[]).length)throw {message:'calendario iCloud non leggibile: '+r.errors[0].error};
+    var del=function(e){jobs.push(function(){n.d++;return icCall('DELETE','/icloud/event',{href:e.href})})};
+    Object.keys(W).forEach(function(k){var w=W[k],R=rem[k],ev=w.ev;
+      if(R&&R.tbHash===w.h&&R.calendar===w.cal)return;
+      var b={calendar:w.cal,timeboxId:k,hash:w.h,title:ev.summary,location:ev.location||'',notes:ev.description||'',area:w.ar?AREAS[w.ar]:'',
+        alarms:((ev.reminders||{}).overrides||[]).map(function(o){return o.minutes})};
+      if(ev.start.date){b.allDay=true;b.startDate=ev.start.date;b.endDate=ev.end.date}
+      else{b.start=new Date(ev.start.dateTime).toISOString();b.end=new Date(ev.end.dateTime).toISOString()}
+      if(R&&R.calendar===w.cal)b.href=R.href;
+      jobs.push(function(){if(R)n.u++;else n.i++;return icCall('PUT','/icloud/event',b)});
+      if(R&&R.calendar!==w.cal)del(R)});
+    var nw=Object.keys(W).length,nr=Object.keys(rem).length;
+    if(!(nw===0&&nr>10)){Object.keys(rem).forEach(function(k){if(!W[k])del(rem[k])});dup.forEach(del)}
+    if(jobs.length)await calPool(jobs,3,function(){});
+    ic.pst='ok';ic.pat=Date.now();
+    ic.pmsg=nw+(nw===1?' blocco':' blocchi')+(jobs.length?' ('+[n.i?n.i+' nuovi':'',n.u?n.u+' aggiornati':'',n.d?n.d+' tolti':''].filter(Boolean).join(', ')+')':'')
+  }catch(e){if(e&&e.code==='nocon'){ic.pbusy=false;icNocon();return}ic.pst='err';ic.pmsg=(e&&e.message)||'errore'}
+  finally{ic.pbusy=false;icShow();if(ic.again){ic.again=false;icQueue(1500)}}}
+
+async function icConnect(){
+  var ie=document.getElementById('icid'),pe=document.getElementById('icpw'),id=((ie&&ie.value)||'').trim(),pw=((pe&&pe.value)||'').trim();ic.fid=id;
+  if(!id||!pw){ic.err='Scrivi Apple ID e password per app.';icShow();return}
+  ic.st='busy';ic.err='';icShow();
+  try{
+    var r=await icCall('POST','/icloud/connect',{appleId:id,appPassword:pw}),cals=(r.calendars||[]).map(function(x){return {href:x.href,name:x.name,color:x.color||'',ro:x.readOnly?1:0}});
+    var old=icCfg(),wr=Object.assign({},old.wr),tb=cals.filter(function(x){return !x.ro&&/^(time ?box|tb)\b/i.test(x.name)});
+    tb.forEach(function(x){if(/lavoro/i.test(x.name))wr.L=wr.L||x.href;else if(/famiglia/i.test(x.name))wr.F=wr.F||x.href;else if(/persona/i.test(x.name))wr.P=wr.P||x.href;else wr.def=wr.def||x.href});
+    var tbh=tb.map(function(x){return x.href});
+    st.ic={on:1,acct:r.appleId||'',cals:cals,rd:old.rd.length?old.rd:cals.filter(function(x){return tbh.indexOf(x.href)<0}).map(function(x){return x.href}),wr:wr};
+    ic.st='';ic.err='';ic.fid='';save();icShow();toast('Calendario Apple collegato');icImport();icQueue(1500)
+  }catch(e){ic.st='';ic.err=(e&&e.message)||'collegamento non riuscito.';icShow()}}
+async function icRefresh(){
+  try{var r=await icCall('GET','/icloud/calendars');
+    var cals=(r.calendars||[]).map(function(x){return {href:x.href,name:x.name,color:x.color||'',ro:x.readOnly?1:0}});
+    if(JSON.stringify(cals)!==JSON.stringify(icCfg().cals)){st.ic.cals=cals;save()}}
+  catch(e){if(e&&e.code==='nocon'){icNocon();return}}
+  icImport();icPush()}
+async function icOff(){
+  ic.del=false;
+  try{await icCall('POST','/icloud/disconnect',{})}catch(e){if(!(e&&e.code==='nocon')){toast('Non riesco a scollegare: '+((e&&e.message)||'errore'));return}}
+  st.ic={on:0};ic.by={};ic.ad=[];ic.at=0;ic.pmsg='';ic.msg='';icSave();save();icShow();extRender();toast('Calendario Apple scollegato')}
+
+function icShow(){
+  var d=document.getElementById('icd'),b=document.getElementById('icbox');if(!d||!b)return;
+  if(!GDon()||ui.mode!=='plan'){d.hidden=true;return}d.hidden=false;
+  var c=icCfg(),h='';
+  if(!c.on){
+    h='<div class="eg">Gli appuntamenti del Calendario Apple (iCloud) compaiono nel Time Box come blocchi grigi di sola lettura; i blocchi del Time Box vanno sui calendari iCloud che scegli, con gli avvisi. Non passa da Google Calendar.</div>'+
+      '<div class="eg">Serve una password per app: su account.apple.com › Accesso e sicurezza › Password per app, creane una chiamata «Time Box».</div>'+
+      '<input class="input" id="icid" type="email" placeholder="Apple ID" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Apple ID" value="'+esc(ic.fid)+'">'+
+      '<input class="input" id="icpw" type="password" placeholder="Password per app" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Password per app">'+
+      '<div><button type="button" class="mini" data-ic="con"'+(ic.st==='busy'?' disabled':'')+'>'+(ic.st==='busy'?'Collego…':'Collega iCloud')+'</button></div>'+
+      (ic.err?'<div class="eg" style="color:var(--amber)">'+esc(ic.err)+'</div>':'')+
+      '<div class="eg">La password resta cifrata sul servizio Time Box e serve solo per i tuoi calendari. La revochi quando vuoi da account.apple.com.</div>'}
+  else{
+    var wc=c.cals.filter(function(x){return !x.ro});
+    var sel=function(k,lab){var v=c.wr[k]||'';return '<label style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span class="lbl" style="margin:0">'+lab+'</span><select data-ic="wr" data-k="'+k+'" style="max-width:60%">'+
+      '<option value="">'+(k==='def'?'Non inviare':'Come predefinito')+'</option>'+wc.map(function(x){return '<option value="'+esc(x.href)+'"'+(x.href===v?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label>'};
+    h='<div class="eg">Collegato'+(c.acct?' come '+esc(c.acct):'')+'</div>'+
+      '<div class="lbl" style="margin-top:4px">Mostra nel Time Box</div>'+
+      '<div class="alrow">'+c.cals.map(function(x){var o=c.rd.indexOf(x.href)>=0;return '<button type="button" class="alc'+(o?' on':'')+'" data-ic="rd" data-h="'+esc(x.href)+'" aria-pressed="'+o+'">'+(x.color?'<i style="display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:5px;background:'+esc(x.color)+'"></i>':'')+esc(x.name)+'</button>'}).join('')+'</div>'+
+      '<div class="eg">'+(ic.busy?'leggo…':(ic.msg?esc(ic.msg):'')+(ic.at?' · aggiornato alle '+hhmm(ic.at):''))+'</div>'+
+      '<div class="lbl" style="margin-top:4px">Blocchi del Time Box su</div>'+
+      sel('def','Predefinito')+sel('L','Lavoro')+sel('F','Famiglia')+sel('P','Persona')+
+      '<div class="eg">'+(!icWrList().length?'Scegli un calendario per inviare i blocchi. Per avere i colori delle aree crea in iCloud tre calendari (es. «TB Lavoro» blu, «TB Famiglia» verde, «TB Persona» rosso).':ic.pst==='busy'?'invio…':ic.pst==='err'?'<span style="color:var(--amber)">'+esc(ic.pmsg)+'</span>':ic.pst==='ok'?'inviati alle '+hhmm(ic.pat)+' · '+esc(ic.pmsg):'')+'</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mini" data-ic="sync">Aggiorna ora</button>'+
+      (ic.del?'<button type="button" class="mini" data-ic="off2">Conferma: scollega iCloud</button><button type="button" class="mini" data-ic="off0">Annulla</button>':'<button type="button" class="mini" data-ic="off">Scollega…</button>')+'</div>'+
+      '<div class="eg">Gli avvisi sono quelli scelti per i blocchi (sezione Google Calendar o riga «Avvisi» del blocco) e arrivano dal Calendario Apple anche con il Time Box chiuso. Gli eventi iCloud si modificano nel Calendario Apple.</div>'}
+  if(h!==ic.last){ic.last=h;b.innerHTML=h}}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('[data-ic]');if(!t||t.tagName==='SELECT')return;
+  var a=t.getAttribute('data-ic');
+  if(a==='con'){icConnect();return}
+  if(a==='sync'){toast('Aggiorno il Calendario Apple…');icRefresh();return}
+  if(a==='off'){ic.del=true;icShow();return}
+  if(a==='off0'){ic.del=false;icShow();return}
+  if(a==='off2'){icOff();return}
+  if(a==='rd'){var h=t.getAttribute('data-h'),rd=icCfg().rd.slice(),i=rd.indexOf(h);if(i>=0)rd.splice(i,1);else rd.push(h);st.ic.rd=rd;save();icShow();icImport();return}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;if(!t||!t.getAttribute||t.getAttribute('data-ic')!=='wr')return;
+  var w=Object.assign({},icCfg().wr),k=t.getAttribute('data-k');if(t.value)w[k]=t.value;else delete w[k];st.ic.wr=w;save();icShow();icQueue(800)});
+setInterval(function(){if(!document.hidden&&icOn()&&Date.now()-ic.at>300000)icImport()},60000);
+setInterval(function(){if(!document.hidden&&icOn()&&!ui.sheet&&!typing()&&Date.now()-(ic.pat||0)>300000)icPush()},60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&icOn()&&Date.now()-ic.at>120000)setTimeout(icImport,900)});
 function calLogin(then){
   if(!(window.google&&google.accounts&&google.accounts.oauth2)){toast('Carico l\'accesso Google, riprova tra un attimo');gdLoad().catch(function(){});return}
   gcAsk('').then(function(){calSet(1);cs.st='busy';cs.auth=false;calShow();calSync()}).catch(function(e){cs.st='err';cs.auth=false;cs.msg=(e&&e.message)||'accesso non riuscito.';calShow()})}
@@ -5273,6 +5418,7 @@ function calShow(){
       '<div class="lbl">Avvisi predefiniti · blocchi flessibili</div>'+chips('pl')+
       '<div class="eg">Gli avvisi sono notifiche di Google Calendar: arrivano sul telefono anche con il Time Box chiuso, se l\'app Google Calendar ha le notifiche attive. Il singolo blocco può avere avvisi propri: Modifica, riga «Avvisi». Il permesso di Google dura circa un\'ora: dopo, per aggiornare gli eventi tocca «Accedi con Google».</div>'}
   if(h!==cs.last){cs.last=h;b.innerHTML=h}
+  icShow()
 }
 function impHtml(){
   var c=impCfg(),h='<div class="lbl" style="margin-top:6px">Importa da Google Calendar</div><div class="eg">L\'import è automatico: gli eventi dei tuoi calendari compaiono in Pianifica come blocchi grigi di sola lettura (prossimi '+CWIN+' giorni, senza i giorni interi) e si aggiornano da soli. Le modifiche si fanno su Google Calendar.</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="mini" data-act="imp-tog">'+(c.on?'Sospendi l\'import':'Riattiva l\'import')+'</button></div>';
@@ -5357,7 +5503,7 @@ function mergeDay(a,b,aNew){
 function mergeState(a,b,aNew){
   slotMig(a);slotMig(b);
   var r={date:a.date,hours:(aNew?a:b).hours||12,dump:mergeById(a.dump||[],b.dump||[],aNew),goals:mergeById(a.goals||[],b.goals||[],aNew),days:{},rev:{},rec:Object.assign({},(aNew?b:a).rec||{},(aNew?a:b).rec||{}),sb:1};
-  var cl=Object.assign({},(aNew?b:a).cal||{},(aNew?a:b).cal||{});if(Object.keys(cl).length)r.cal=cl;
+  var cl=Object.assign({},(aNew?b:a).cal||{},(aNew?a:b).cal||{});if(Object.keys(cl).length)r.cal=cl;var icl=Object.assign({},(aNew?b:a).ic||{},(aNew?a:b).ic||{});if(Object.keys(icl).length)r.ic=icl;
   var ks={};Object.keys(a.days||{}).concat(Object.keys(b.days||{})).forEach(function(k){ks[k]=1});
   Object.keys(ks).forEach(function(k){var x=(a.days||{})[k],y=(b.days||{})[k];r.days[k]=x&&y?mergeDay(x,y,aNew):(x||y)});
   var rk={};Object.keys(a.rev||{}).concat(Object.keys(b.rev||{})).forEach(function(k){rk[k]=1});
@@ -5385,7 +5531,7 @@ async function dvSync(){
         await dvPush(f,[null].concat(list));lastJson=sigOf();list=[];
       }else{var mg=await dvPull(top,loc);if(mg){await dvPush(f,[null].concat(list));lastJson=sigOf()}list=[]}
     }else if(loc>syn||!top){await dvPush(f,list)}
-    dv.force=false;dv.conflict=null;dv.st='ok';dv.okOnce=1;dv.auth=false;dv.at=Date.now();if(calOn())calQueue(2500);
+    dv.force=false;dv.conflict=null;dv.st='ok';dv.okOnce=1;dv.auth=false;dv.at=Date.now();if(calOn())calQueue(2500);if(icOn())icQueue(3500);
   }catch(e){dv.st='err';dv.msg=dvErr(e);dv.auth=!!(e&&e.code==='auth')}
   finally{dv.busy=false;dvShow();if(dv.again){dv.again=false;dvQueue(1500)}}
 }
@@ -5415,6 +5561,7 @@ dvShow();
 if(GDon()){gdLoad().catch(function(){});if(!lsGet(GOK)){dv.on=false;gateShow()}else{dv.on=true;setTimeout(dvSync,700)}}
 else if(dv.on)setTimeout(dvSync,700);else if(fk0===null&&window.claude)setTimeout(dvOn,900);
 calShow();setTimeout(function(){if(impCfg().on&&gcHas())impRun()},1800);
+setTimeout(function(){if(icOn())icImport()},2200);
 /* permesso Google scaduto (dura circa un'ora): il browser non permette di riaprire l'accesso da solo,
    serve un gesto. Al primo tocco in qualunque punto rinnovo Drive e Calendar e riparto. */
 var rnw={busy:0,fail:0,cl:null,cb:null,eb:null};
