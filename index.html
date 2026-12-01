@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-01-1706">
+<meta name="tb-build" content="2026-12-01-1719">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -4449,7 +4449,7 @@ document.addEventListener('click',function(e){
     case 'g-login':gdLogin();return;
     case 'view-ext':var xe=extFind(t.getAttribute('data-id'));if(!xe)return;
       if(xe.w&&xe.one&&xe.eid){var xk=null;Object.keys(ex.by).some(function(k){return (ex.by[k]||[]).indexOf(xe)>=0&&(xk=k)});ui.sheet={mode:'ext',id:xe.id,date:xk||st.date,from:xk||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,cid:xe.cid,eid:xe.eid,loc:xe.loc||'',err:''};break}
-      toast(xe.title+' \u00b7 '+slotLab(xe.s)+'\u2013'+slotLab(xe.s+xe.n)+(xe.cal?' \u00b7 '+xe.cal:'')+(xe.src==='ic'?' (Calendario Apple, sola lettura)':' (Google Calendar, sola lettura)'));return;
+      toast(xe.title+' \u00b7 '+slotLab(xe.s)+'\u2013'+slotLab(xe.s+xe.n)+(xe.cal?' \u00b7 '+xe.cal:'')+(xe.src==='ic'?' (Calendario Apple, sola lettura)':' (Google Calendar, sola lettura)')+(xe.r0?' \u00b7 iCloud: '+icDt(xe.r0)+' \u2192 '+icDt(xe.r1)+(xe.rr?' (ripetizione)':''):''));return;
     case 'ext-save':extSaveSheet();return;
     case 'ext-del':if(ui.sheet&&ui.sheet.mode==='ext'){if(!ui.sheet.ask){ui.sheet.ask=1;break}extDelSheet();return}break;
     case 'imp-tog':impTog();return;
@@ -5274,6 +5274,7 @@ function icNocon(){if(!st.ic)st.ic={};st.ic.on=0;ic.by={};ic.ad=[];ic.at=0;icSav
 /* import: eventi iCloud -> blocchi grigi di sola lettura */
 /* iCloud (con expand) restituisce i giorni interi come orari: mezzanotte locale o mezzanotte UTC, a volte una data e l'altra no.
    Inizio e fine a mezzanotte (locale o UTC) e durata di almeno 23 ore -> evento di tutto il giorno. */
+function icDt(x){var d=new Date(x);return isNaN(d)?String(x):d.toLocaleString('it-IT',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function icMid(d){if(!d.getHours()&&!d.getMinutes()&&!d.getSeconds())return isoOf(d);if(!d.getUTCHours()&&!d.getUTCMinutes()&&!d.getUTCSeconds())return d.toISOString().slice(0,10);return ''}
 function icAllDay(e){var a=new Date(e.start),b=new Date(e.end);if(isNaN(a)||isNaN(b)||b-a<82800000)return;
   var sd=icMid(a),ed=icMid(b);if(!sd||!ed||ed<=sd)return;e.allDay=true;e.startDate=sd;e.endDate=ed}
@@ -5289,7 +5290,7 @@ async function icImport(){
       if(!e.allDay&&e.start&&e.end)icAllDay(e);
       if(e.allDay){ad.push({id:id,title:e.title||'Senza titolo',from:e.startDate,to:addDays(e.endDate,-1),cal:nm,src:'ic'});n++;return}
       var sl=extSlots({start:{dateTime:e.start},end:{dateTime:e.end}});
-      sl.forEach(function(u){(by[u.k]=by[u.k]||[]).push({id:id+'_'+u.k,s:u.s,n:u.n,title:e.title||'Senza titolo',loc:e.location||'',cal:nm,kind:'ext',w:0,one:sl.length===1?1:0,src:'ic'})});
+      sl.forEach(function(u){(by[u.k]=by[u.k]||[]).push({id:id+'_'+u.k,s:u.s,n:u.n,title:e.title||'Senza titolo',loc:e.location||'',cal:nm,kind:'ext',w:0,one:sl.length===1?1:0,src:'ic',r0:e.start,r1:e.end,rr:e.recurrenceId||''})});
       if(sl.length)n++});
     Object.keys(by).forEach(function(k){by[k].sort(function(a,b){return a.s-b.s})});
     ic.by=by;ic.ad=ad;ic.at=Date.now();
