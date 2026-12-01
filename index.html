@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-01-1045">
+<meta name="tb-build" content="2026-12-01-1712">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -5272,6 +5272,11 @@ function icRange(){var f=new Date();f.setHours(0,0,0,0);var t=new Date(f);t.setD
 function icNocon(){if(!st.ic)st.ic={};st.ic.on=0;ic.by={};ic.ad=[];ic.at=0;icSave();save();icShow();extRender();toast('Calendario Apple scollegato: ricollegalo da Pianifica')}
 
 /* import: eventi iCloud -> blocchi grigi di sola lettura */
+/* iCloud (con expand) restituisce i giorni interi come orari: mezzanotte locale o mezzanotte UTC, a volte una data e l'altra no.
+   Inizio e fine a mezzanotte (locale o UTC) e durata di almeno 23 ore -> evento di tutto il giorno. */
+function icMid(d){if(!d.getHours()&&!d.getMinutes()&&!d.getSeconds())return isoOf(d);if(!d.getUTCHours()&&!d.getUTCMinutes()&&!d.getUTCSeconds())return d.toISOString().slice(0,10);return ''}
+function icAllDay(e){var a=new Date(e.start),b=new Date(e.end);if(isNaN(a)||isNaN(b)||b-a<82800000)return;
+  var sd=icMid(a),ed=icMid(b);if(!sd||!ed||ed<=sd)return;e.allDay=true;e.startDate=sd;e.endDate=ed}
 async function icImport(){
   var c=icCfg();if(!icOn()||ic.busy)return;
   if(!c.rd.length){ic.by={};ic.ad=[];ic.msg='nessun calendario scelto';icSave();icShow();extRender();return}
@@ -5281,9 +5286,7 @@ async function icImport(){
     (r.events||[]).forEach(function(e){
       if(e.timeboxId)return;
       var nm=icName(e.calendar),id='i'+calHash((e.uid||'')+'|'+(e.recurrenceId||'')+'|'+e.calendar);
-      if(!e.allDay&&e.start&&e.end){/* iCloud con expand restituisce i giorni interi come 00:00-24:00 in UTC: si riconoscono dall'ora locale */
-        var ia=new Date(e.start),ib=new Date(e.end);
-        if(ib-ia>=82800000&&!ia.getHours()&&!ia.getMinutes()&&!ib.getHours()&&!ib.getMinutes()){e.allDay=true;e.startDate=isoOf(ia);e.endDate=isoOf(ib)}}
+      if(!e.allDay&&e.start&&e.end)icAllDay(e);
       if(e.allDay){ad.push({id:id,title:e.title||'Senza titolo',from:e.startDate,to:addDays(e.endDate,-1),cal:nm,src:'ic'});n++;return}
       var sl=extSlots({start:{dateTime:e.start},end:{dateTime:e.end}});
       sl.forEach(function(u){(by[u.k]=by[u.k]||[]).push({id:id+'_'+u.k,s:u.s,n:u.n,title:e.title||'Senza titolo',loc:e.location||'',cal:nm,kind:'ext',w:0,one:sl.length===1?1:0,src:'ic'})});
