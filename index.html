@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-01-1942">
+<meta name="tb-build" content="2026-12-02-0647">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -3079,6 +3079,7 @@ function extHtml(sh){
   '<label><span class="lbl">Durata</span><select data-chg="xe" data-f="n">'+dn+'</select></label>',sh.src==='ic'?icCalRow(sh):'<div class="arow"><span class="an">Calendario</span><span class="av"><span class="achip">'+esc(sh.cal||'Google')+'</span></span></div>')+
   '<div class="sub">'+(sh.src==='ic'?'Le modifiche vanno anche sul Calendario Apple.'+(sh.rid?' \u00c8 un evento ripetuto: cambi solo questa volta, le altre restano come sono.'+(sh.calh!==sh.calh0?' Il cambio di calendario vale invece per tutte le ripetizioni, come nel Calendario Apple.':''):''):'Le modifiche vanno anche su Google Calendar.')+'</div>'+
   (sh.err?'<div class="note err" style="margin:0">'+esc(sh.err)+'</div>':'')+
+  (sh.src==='ic'&&sh.rid?'<button type="button" class="arow dang" data-act="ext-delall">'+(sh.askAll?'Conferma: elimina tutta la serie':'Elimina tutta la serie')+'</button>':'')+
   '<button type="button" class="arow dang" data-act="ext-del">'+(sh.src==='ic'?(sh.ask?(sh.rid?'Conferma: elimina solo questa volta':'Conferma: elimina dal Calendario Apple'):(sh.rid?'Elimina solo questa volta':'Elimina evento')):(sh.ask?'Conferma: elimina da Google Calendar':'Elimina evento'))+'</button></div></div>'}
 /* eventi del Calendario Apple modificati dal Time Box (il Worker cambia solo titolo, luogo e orari; una ripetizione alla volta) */
 function icErr(e){var m=(e&&e.message)||'errore';return /Percorso non trovato/.test(m)?'Per modificare gli eventi del Calendario Apple va aggiornato il servizio iCloud su Cloudflare (Worker del 1 dic 18:55).':m}
@@ -3106,8 +3107,19 @@ async function icSaveSheet(){
       catch(e2){sh.busy=0;sh.err='Orari e titolo salvati, ma il cambio di calendario non \u00e8 riuscito: '+(/Percorso non trovato/.test((e2&&e2.message)||'')?'va aggiornato il servizio iCloud su Cloudflare.':icErr(e2));rSoft();setTimeout(icImport,600);return}}
     ui.sheet=null;render();toast(sh.calh!==sh.calh0?'Spostato nel calendario '+((icCfg().cals.filter(function(c){return c.href===sh.calh})[0]||{}).name||'')+' del Calendario Apple':'Aggiornato sul Calendario Apple');setTimeout(icImport,600)
   }catch(e){sh.busy=0;if(e&&e.code==='nocon'){ui.sheet=null;icNocon();return}sh.err=icErr(e);rSoft()}}
-async function icDelSheet(){
+async function icCanInstance(){if(ic.cap===1)return true;
+  try{await icCall('POST','/icloud/move',{})}catch(e){var m=(e&&e.message)||'';if(/Percorso non trovato/.test(m)){ic.cap=0;return false}if(e&&e.status===400){ic.cap=1;return true}}
+  return false}
+async function icDelSheet(all){
   var sh=ui.sheet;if(sh.busy)return;sh.busy=1;
+  if(all){
+    try{await icCall('DELETE','/icloud/event',{href:sh.href,etag:sh.etag||null});
+      Object.keys(ic.by).forEach(function(k){ic.by[k]=(ic.by[k]||[]).filter(function(x){return x.href!==sh.href})});icSave();
+      ui.sheet=null;render();toast('Serie eliminata dal Calendario Apple');setTimeout(icImport,600)
+    }catch(e){sh.busy=0;if(e&&e.code==='nocon'){ui.sheet=null;icNocon();return}sh.err=icErr(e);rSoft()}
+    return}
+  // il servizio vecchio (prima del 1 dic 19:40) ignora recurrenceId e cancellerebbe tutta la serie: lo verifico prima
+  if(sh.rid&&!(await icCanInstance())){sh.busy=0;sh.err='Per eliminare una sola ripetizione va prima aggiornato il servizio iCloud su Cloudflare (Worker del 1 dic 19:58). Puoi gi\u00e0 eliminare tutta la serie.';rSoft();return}
   try{await icCall('DELETE','/icloud/event',{href:sh.href,etag:sh.etag||null,recurrenceId:sh.rid||null});
     icMoveLocal(sh,function(){return false});ui.sheet=null;render();toast(sh.rid?'Eliminato solo questa volta dal Calendario Apple':'Evento eliminato dal Calendario Apple');setTimeout(icImport,600)
   }catch(e){sh.busy=0;if(e&&e.code==='nocon'){ui.sheet=null;icNocon();return}sh.err=icErr(e);rSoft()}}
@@ -4500,7 +4512,8 @@ document.addEventListener('click',function(e){
       if(xe.w&&xe.one&&xe.eid){var xk=null;Object.keys(ex.by).some(function(k){return (ex.by[k]||[]).indexOf(xe)>=0&&(xk=k)});ui.sheet={mode:'ext',id:xe.id,date:xk||st.date,from:xk||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,cid:xe.cid,eid:xe.eid,loc:xe.loc||'',err:''};break}
       toast(xe.title+' \u00b7 '+slotLab(xe.s)+'\u2013'+slotLab(xe.s+xe.n)+(xe.cal?' \u00b7 '+xe.cal:'')+(xe.src==='ic'?' (Calendario Apple, sola lettura)':' (Google Calendar, sola lettura)')+(xe.src==='ic'&&xe.w&&!xe.one?' \u00b7 evento su pi\u00f9 giorni: si modifica nel Calendario Apple':''));return;
     case 'ext-save':extSaveSheet();return;
-    case 'ext-del':if(ui.sheet&&ui.sheet.mode==='ext'){if(!ui.sheet.ask){ui.sheet.ask=1;break}extDelSheet();return}break;
+    case 'ext-del':if(ui.sheet&&ui.sheet.mode==='ext'){ui.sheet.askAll=0;if(!ui.sheet.ask){ui.sheet.ask=1;break}extDelSheet();return}break;
+    case 'ext-delall':if(ui.sheet&&ui.sheet.mode==='ext'&&ui.sheet.src==='ic'){ui.sheet.ask=0;if(!ui.sheet.askAll){ui.sheet.askAll=1;break}icDelSheet(true);return}break;
     case 'imp-tog':impTog();return;
     case 'imp-cal':impCal(t.getAttribute('data-id'));return;
     case 'cal-on':case 'cal-login':calLogin();return;
