@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-02-0647">
+<meta name="tb-build" content="2026-12-02-0651">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -366,6 +366,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);background:var
 .orow .go{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--ink);text-align:left;padding:0 0 0 12px;min-height:56px}
 .orow .tm{width:68px;flex:none}.orow .tm b{display:block;font:600 15px/1.1 var(--body)}.orow .tm i{display:block;font:normal 12px/1.1 var(--body);color:var(--muted)}
 .orow .tt{flex:1;min-width:0;font:500 16px/1.2 var(--body)}
+.orow.ox .tt{color:var(--ink)}.orow .tt small{display:block;font:400 13px/1.25 var(--body);color:var(--muted);margin-top:2px}
 .orow .dot{width:10px;height:10px;border-radius:50%;background:var(--grey);flex:none}
 .orow .dot.L,.ofill .dot.L{background:var(--blue)}.orow .dot.F,.ofill .dot.F{background:var(--green)}.orow .dot.P,.ofill .dot.P{background:var(--red)}
 .ofill .dot{width:10px;height:10px;border-radius:50%;background:var(--grey);flex:none}
@@ -3685,6 +3686,13 @@ function oRow(b,withTime){
   return '<div class="orow"><button class="go" data-act="edit-block" data-id="'+b.id+'" aria-label="Modifica '+esc(b.title)+'"><span class="tm"><b>'+slotLab(b.s)+'</b><i>'+dur+(b.kind==='fixed'?' · fisso':'')+'</i></span>'+(b.area?'<span class="dot '+b.area+'"></span>':'<span class="dot"></span>')+'<span class="tt'+(fr0&&b.ref===fr0.id?' fg':'')+'">'+(b.rid?'↻ ':'')+esc(b.title)+'</span>'+(fr0&&b.ref===fr0.id?FROG:'')+'</button>'+
     (b.kind==='fixed'?'<span style="width:44px;flex:none"></span>':'<span class="ck">'+cbH(bst(b),'tog-block',b.id)+'</span>')+'</div>';
 }
+/* eventi dei calendari (Apple/Google) nella lista di Oggi: sola lettura, il tocco apre la scheda come in Pianifica */
+function xCol(e){if(e.src==='ic'){var c=icCfg().cals.filter(function(x){return x.href===e.calh})[0];if(c&&c.color)return c.color}return '#8e8e93'}
+function xRow(e){
+  var mm0=Math.round(e.n*30),dur=mm0<60?mm0+' min':(Math.floor(mm0/60)+' h'+(mm0%60?' '+mm0%60+' min':''));
+  return '<div class="orow ox"><button class="go" data-act="view-ext" data-id="'+esc(e.id)+'" aria-label="'+esc(e.title)+', '+esc(e.cal||'calendario')+'"><span class="tm"><b>'+slotLab(e.s)+'</b><i>'+dur+'</i></span><span class="dot" style="background:transparent;box-shadow:inset 0 0 0 2.5px '+esc(xCol(e))+'"></span><span class="tt">'+esc(e.title)+(e.cal?'<small>'+esc(e.cal)+(e.loc?' \u00b7 '+esc(e.loc):'')+'</small>':'')+'</span></button><span style="width:44px;flex:none"></span></div>'}
+function xAdRow(e){return '<div class="orow ox"><div class="go"><span class="tm"><b style="font-size:13px">Tutto il giorno</b></span><span class="dot" style="background:transparent;box-shadow:inset 0 0 0 2.5px #8e8e93"></span><span class="tt">'+esc(e.title)+(e.cal?'<small>'+esc(e.cal)+'</small>':'')+'</span></div><span style="width:44px;flex:none"></span></div>'}
+function xMerge(blocks,evs){return blocks.map(function(b){return {s:b.s,h:oRow(b)}}).concat(evs.map(function(e){return {s:e.s,h:xRow(e)}})).sort(function(a,b){return a.s-b.s}).map(function(x){return x.h}).join('')}
 /* voci da smistare: prima quelle senza priorità (le più recenti in alto), poi per priorità A→E */
 function qSort(a,b){
   if(!a.pr!==!b.pr)return a.pr?1:-1;
@@ -3806,7 +3814,7 @@ function renderOggi(d){
     }else if(!bl.some(function(b){return b.s+b.n>cur})){
       finH='<div class="ora fin"><div class="olab">'+pad(now.getHours())+':'+pad(now.getMinutes())+'</div><div class="ttl">La giornata è finita</div><div class="oleft">'+(topsTot?topsDone+' Top su '+topsTot+'. ':'')+(undn.length?(undn.length===1?'Resta una voce':'Restano '+undn.length+' voci')+' da portare a domani.':'Niente da riportare.')+'</div><div class="row2"><button class="obtn p" data-act="go-close">Chiudi e prepara domani</button></div></div>';
     }else{
-      var start=Math.max(0,Math.ceil(cur)),nb=bl.filter(function(b){return b.s>=start})[0],gap=(nb?nb.s:NSLOT)-start;
+      var start=Math.max(0,Math.ceil(cur)),nb=bl.concat(extOf(d)).sort(function(a,b){return a.s-b.s}).filter(function(b){return b.s>=start})[0],gap=(nb?nb.s:NSLOT)-start;
       if(gap>0){
         /* card Adesso: una sola proposta (rana, Top, voci del giorno, poi le altre per priorità e scadenza), che parte da subito */
         var fs=Math.floor(cur),end=nb?nb.s:NSLOT,fn=Math.min(end-fs,4),mins=Math.max(0,S0+30*end-nowMin),pc=nowCands(d),pi=pc.length?pc[(ui.propI||0)%pc.length]:null;
@@ -3826,11 +3834,12 @@ function renderOggi(d){
   /* Giornata (oggi): passato da decidere, passato concluso (ripiegato), linea dell'ora, futuro / Orario (altri giorni) */
   var cut=h.length;
   var rows=isToday?bl.filter(function(b){return b!==nowB&&b.s>cur}):bl;
+  var xev=extOf(d).filter(function(e){return !isToday||e.s+e.n>cur}),xad=adExtOn(st.date),xadH=xad.map(xAdRow).join('');
   if(isToday){
     var past=bl.filter(function(b){return b!==nowB&&b.s+b.n<=cur});
     var pu=past.filter(function(b){return b.kind!=='fixed'&&bst(b)!=='d'}),pd=past.filter(function(b){return pu.indexOf(b)<0});
-    if(past.length||rows.length){
-      var inner='';
+    if(past.length||rows.length||xev.length||xad.length){
+      var inner=xadH;
 
       inner+=pu.map(function(b){
         var mm0=Math.round(b.n*30),it=b.ref&&item(b.ref),dur;dur=mm0<60?mm0+' min':(Math.floor(mm0/60)+' h'+(mm0%60?' '+mm0%60+' min':''));
@@ -3839,12 +3848,12 @@ function renderOggi(d){
           '<span class="ck"><button class="cb" data-act="blk-done" data-id="'+b.id+'" aria-label="Segna come fatto"></button></span>'+
           (om?'<div class="pact2"><button type="button" class="pa b" data-act="blk-tomorrow" data-id="'+b.id+'">Domani</button><button type="button" class="pa a" data-act="blk-slip" data-id="'+b.id+'">+1 ora</button><button type="button" class="pa" data-act="blk-move" data-id="'+b.id+'">Sposta…</button><button type="button" class="pa" data-act="edit-block" data-id="'+b.id+'">Apri</button><button type="button" class="pa rd" data-act="ol-del" data-id="'+b.id+'">Scarta</button></div>':'')+'</div>'}).join('');
       inner+='<div class="onow"><i></i><span>'+pad(now.getHours())+':'+pad(now.getMinutes())+'</span><u></u></div>';
-      inner+=rows.map(oRow).join('');
+      inner+=xMerge(rows,xev);
       if(pd.length)inner+='<button type="button" class="odone ob" data-act="toggle-done">Già svolti · '+pd.length+'</button>'+(ui.showDone?pd.map(function(b){return oRow(b).replace('class="orow"','class="orow past"')}).join(''):'');
       h+='<div class="osh"><b>Giornata</b><span>'+'Libere '+hm(s.left)+'</span></div><div class="olist">'+inner+'</div>';
     }
   }else{
-    h+='<div class="osh"><b>Orario</b><span>Libere '+hm(s.left)+'</span></div>'+(rows.length?'<div class="olist">'+rows.map(oRow).join('')+'</div>':'<div class="ocard sub">Nessun blocco.</div>');
+    h+='<div class="osh"><b>Orario</b><span>Libere '+hm(s.left)+'</span></div>'+(rows.length||xev.length||xad.length?'<div class="olist">'+xadH+xMerge(rows,xev)+'</div>':'<div class="ocard sub">Nessun blocco.</div>');
   }
   if(finH&&pcH)h=h.split(pcH).join('');
   h+=finH;
