@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-03-1137">
+<meta name="tb-build" content="2026-12-03-1203">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -1571,6 +1571,10 @@ body.m-plan #sched{margin-top:14px}
 
 .nv .arow .av{min-width:0;flex:1 1 auto;justify-content:flex-end;overflow:hidden}
 .nv .arow .av .avt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* calendari unificati */
+.nv .svb{flex:none;font:600 11.5px/1 var(--body);color:var(--muted);border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:7px;padding:3px 6px;margin-left:2px}
+.nv .arow[disabled]{opacity:.45}
 </style>
 
 <div class="wrap">
@@ -3144,19 +3148,26 @@ function groupOk(){
   st.dump.push(g);ui.sel={on:false,ids:{}};ui.sheet=null;toast('«'+name+'»: '+its.length+' voci raggruppate');
 }
 function filterHtml(){
+  /* pagina Calendari: tutti i calendari (Time Box, iCloud, Google), cosa mostrare e dove vanno i nuovi blocchi */
   var h=calHid(),tb=h.indexOf('\u0001tb')<0;
-  function row(k,lab,on,dot){return '<button type="button" class="arow" data-act="filter-tog" data-k="'+esc(k)+'" role="switch" aria-checked="'+on+'"><span class="an">'+esc(lab)+'</span><span class="av" style="font-size:20px;color:var(--ink)">'+(on?'\u2713':'')+'</span></button>'}
-  var cals=(impCfg().on?ex.cals:[]).concat(icOn()?icCfg().cals.filter(function(c){return icCfg().rd.indexOf(c.href)>=0}):[]).filter(function(c,i,a){return a.map(function(x){return x.name}).indexOf(c.name)===i});
-  return '<div class="sheet-bg" data-act="sheet-bg"><div class="sheet prep bs jb" role="dialog" aria-label="Calendari"><div class="shd"><span class="sht">Calendari</span><button type="button" class="shl c" data-act="sheet-close">Chiudi</button></div>'+
-    '<div class="arows">'+row('\u0001tb','Time Box',tb)+cals.map(function(c){return row(c.name,c.name,h.indexOf(c.name)<0)}).join('')+'</div>'+
-    (cals.length?'':'<div class="sub">Gli altri calendari compaiono qui quando colleghi Google Calendar e attivi l\'importazione, in fondo alla pagina.</div>')+'</div></div>'}
+  function sw(on){return '<span role="presentation" style="width:51px;height:31px;border-radius:16px;background:'+(on?'#34c759':'var(--soft)')+';position:relative;flex:none;display:inline-block"><span style="position:absolute;top:2px;'+(on?'right':'left')+':2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)"></span></span>'}
+  function row(act,attr,lab,col,on,sub){return '<button type="button" class="arow" '+act+' '+attr+' role="switch" aria-checked="'+on+'"><span class="an" style="display:flex;align-items:center;gap:10px">'+uDot(col)+'<span>'+esc(lab)+(sub?'<span style="display:block;font:400 13px/1.3 var(--body);color:var(--muted)">'+esc(sub)+'</span>':'')+'</span></span><span class="av">'+sw(on)+'</span></button>'}
+  var X='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var out='<div class="sheet-bg" data-act="sheet-bg"><div class="sheet nv" role="dialog" aria-label="Calendari"><div class="nvh"><button type="button" class="nvb" data-act="sheet-close" aria-label="Chiudi">'+X+'</button><div class="nvhx"><b>Calendari</b></div><button type="button" class="nvb" data-act="nc-open" aria-label="Nuovo calendario"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>';
+  out+='<div class="nvs">Time Box</div><div class="nvc">'+row('data-act="filter-tog"','data-k="\u0001tb"','Blocchi Time Box','#1f2a2a',tb,'Lavoro, Famiglia, Persona')+'</div>';
+  if(icOn()){var c=icCfg();out+='<div class="nvs">iCloud</div><div class="nvc">'+c.cals.map(function(x){return row('data-ic="rd"','data-h="'+esc(x.href)+'"',x.name,x.color,c.rd.indexOf(x.href)>=0&&h.indexOf(x.name)<0)}).join('')+'</div>'}
+  if(impCfg().on&&(ex.cals||[]).length)out+='<div class="nvs">Google</div><div class="nvc">'+ex.cals.map(function(x){return row('data-act="filter-tog"','data-k="'+esc(x.name)+'"',x.primary?'Principale ('+x.name+')':x.name,x.color||'#4285f4',h.indexOf(x.name)<0)}).join('')+'</div>';
+  if(icOn()){var w=icCfg().wr;out+='<div class="nvs">Nuovi blocchi vanno anche in</div><div class="nvc">'+AK.map(function(a){var v=w[a]||'',o='<option value="">'+(w.def?'Come predefinito':'Solo Time Box')+'</option>'+icCfg().cals.map(function(x){return '<option value="'+esc(x.href)+'"'+(x.href===v?' selected':'')+'>'+esc(x.name)+' (iCloud)</option>'}).join('');return '<label class="arow"><span class="an" style="display:flex;align-items:center;gap:10px">'+uDot(UAC[a])+AREAS[a]+'</span><span class="av"><span class="avt">'+esc(v?icName(v):(w.def?icName(w.def):'Solo Time Box'))+'</span></span>'+UCHV+'<select data-ic="wr" data-k="'+a+'" aria-label="'+AREAS[a]+'">'+o+'</select></label>'}).join('')+'</div>'}
+  if(!icOn()&&!(impCfg().on&&(ex.cals||[]).length))out+='<div class="sub" style="padding:0 10px">Collega iCloud o Google Calendar da ⋯ › Google, iCloud e dati per vedere qui i loro calendari.</div>';
+  out+='<div class="nvc"><button type="button" class="arow" data-act="nc-open" style="color:#e5342f;font-weight:600">+ Nuovo calendario…</button></div>';
+  return out+'</div></div>'}
 function extHtml(sh){
   /* stessa scheda dei blocchi Time Box (stile Apple): titolo, Inizio/Fine, Calendario, Posizione con suggerimenti e Mappe */
   var isI=sh.src==='ic',cc=isI?(icCfg().cals.filter(function(c){return c.href===sh.calh})[0]||{}):((ex.cals||[]).filter(function(c){return c.id===sh.cid})[0]||{}),col=cc.color||(isI?'#8e8e93':'#4285f4'),e0=+sh.s+ +sh.n;
   var X='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',OK='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var when='<div class="nvc"><div class="nvr"><span class="an">Inizio</span><span class="nvv">'+nvPill(nvDate(sh.date),'<input type="date" data-chg="xe" data-f="date" value="'+esc(sh.date)+'" aria-label="Data">')+nvPill(slotLab(+sh.s),'<input type="time" step="300" data-chg="xe" data-f="ts" value="'+slotLab(+sh.s)+'" aria-label="Ora di inizio">')+'</span></div>'+
     '<div class="nvr"><span class="an">Fine</span><span class="nvv">'+nvPill(nvDate(sh.date),'',true)+nvPill(slotLab(e0),'<input type="time" step="300" data-chg="xe" data-f="te" value="'+slotLab(e0)+'" aria-label="Ora di fine">')+'</span></div>'+
-    (isI?icCalRow(sh):gcCalRow(sh))+'</div>';
+    uCalRowExt(sh)+'</div>'+xTagRows(sh);
   var pos='<div class="nvs">Posizione</div><div class="nvc"><label class="arow nvl"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input class="locin" data-chg="xe" data-f="loc" placeholder="Luogo o videochiamata" value="'+esc(sh.loc||'')+'" autocomplete="off" aria-label="Luogo">'+mapIcon(sh.loc,sh.ll)+'</label><div id="locsug" class="nvsug"></div></div>';
   var note=isI?'Le modifiche vanno sul Calendario Apple.'+(sh.rid?' È un evento ripetuto: orari, titolo e luogo cambiano solo questa volta'+(sh.calh!==sh.calh0?'; il calendario cambia per tutte le ripetizioni':'')+'.':'')+' Avvisi e note restano quelli del Calendario Apple.':'Le modifiche vanno su Google Calendar.';
   var del=(isI&&sh.rid?'<button type="button" class="arow dang" data-act="ext-delall">'+(sh.askAll?'Conferma: elimina tutta la serie':'Elimina tutta la serie')+'</button>':'')+
@@ -3185,8 +3196,91 @@ function gcCalRow(sh){
   if(!cur)all=[{id:sh.cid,name:lab}].concat(all);
   return '<label class="arow"><span class="an">Calendario</span><span class="av">'+dot+'<span class="avt">'+esc(lab)+'</span></span><svg class="achv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.5l5-5 5 5M7 14.5l5 5 5-5"/></svg><select data-chg="xe" data-f="cid" aria-label="Calendario">'+all.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sh.cid?' selected':'')+'>'+esc(nm(c))+'</option>'}).join('')+'</select></label>'}
 function icEditable(xe){return !!(xe&&xe.src==='ic'&&xe.w&&xe.one&&xe.href)}
+/* ===== Calendari unificati: Time Box, iCloud e Google in un solo elenco ===== */
+var UAC={L:'#2f5d8a',F:'#2e6b3f',P:'#b5473a'};
+var UCHV='<svg class="achv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.5l5-5 5 5M7 14.5l5 5 5-5"/></svg>';
+function uDot(c){return '<i style="display:inline-block;width:12px;height:12px;border-radius:6px;flex:none;background:'+esc(c||'#8e8e93')+'"></i>'}
+function uCalAll(){var o=[];
+  if(icOn())icCfg().cals.forEach(function(c){o.push({k:'ic:'+c.href,svc:'ic',id:c.href,name:c.name,color:c.color||'#8e8e93'})});
+  (ex.cals||[]).filter(function(c){return c.acc==='owner'||c.acc==='writer'}).forEach(function(c){o.push({k:'gc:'+c.id,svc:'gc',id:c.id,name:c.primary?'Principale':c.name,color:c.color||'#4285f4'})});
+  return o}
+function uOg(t,arr,cur){return arr.length?'<optgroup label="'+esc(t)+'">'+arr.map(function(x){return '<option value="'+esc(x.k)+'"'+(x.k===cur?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</optgroup>':''}
+/* riga Calendario nella scheda di un evento Apple o Google */
+function uCalRowExt(sh){
+  var cur=sh.ucal||(sh.src==='ic'?'ic:'+sh.calh:'gc:'+sh.cid),all=uCalAll(),c=all.filter(function(x){return x.k===cur})[0],ta=cur.indexOf('tb:')===0?cur.slice(3):'';
+  var lab=c?c.name:(ta?AREAS[ta]:(sh.cal||'Calendario')),col=c?c.color:(ta?UAC[ta]:'#8e8e93'),svc=c?(c.svc==='ic'?'iCloud':'Google'):(ta?'Time Box':'');
+  var tb=AK.map(function(a){return {k:'tb:'+a,name:AREAS[a]}});
+  var o=uOg('Time Box (diventa un blocco)',tb,cur)+uOg('iCloud',all.filter(function(x){return x.svc==='ic'}),cur)+uOg('Google',all.filter(function(x){return x.svc==='gc'}),cur)+'<option value="__new">+ Nuovo calendario…</option>';
+  return '<label class="arow"><span class="an">Calendario</span><span class="av">'+uDot(col)+'<span class="avt">'+esc(lab)+'</span>'+(svc?'<span class="svb">'+svc+'</span>':'')+'</span>'+UCHV+'<select data-chg="xe" data-f="ucal" aria-label="Calendario">'+o+'</select></label>'}
+/* riga Calendario nella scheda di un blocco Time Box: resta un blocco, e (se vuoi) va anche su un calendario iCloud */
+function uCalRowBlk(sh,ar){
+  var v=sh.icc||'',au=icOn()?icAuto(ar||''):'',cals=icOn()?icCfg().cals:[],cur=v==='-'?'tb:-':v?'ic:'+v:'tb:auto';
+  var c=v&&v!=='-'?cals.filter(function(x){return x.href===v})[0]:null;
+  var lab,col,svc;
+  if(v==='-'||(!v&&!au)){lab=ar?AREAS[ar]:'Time Box';col=UAC[ar]||'#8e8e93';svc='Time Box'}
+  else if(!v){var ca=cals.filter(function(x){return x.href===au})[0];lab=(ca?ca.name:'iCloud')+' (automatico)';col=(ca&&ca.color)||'#8e8e93';svc='iCloud'}
+  else{lab=c?c.name:'iCloud';col=(c&&c.color)||'#8e8e93';svc='iCloud'}
+  var o='<optgroup label="Time Box"><option value="-"'+(cur==='tb:-'?' selected':'')+'>Solo Time Box</option>'+(icOn()?'<option value=""'+(cur==='tb:auto'?' selected':'')+'>Automatico per area'+(au?' · '+esc(icName(au)):'')+'</option>':'')+'</optgroup>'+
+    (cals.length?'<optgroup label="iCloud (anche nel Calendario Apple)">'+cals.map(function(x){return '<option value="'+esc(x.href)+'"'+(v===x.href?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</optgroup>':'')+
+    '<option value="__new">+ Nuovo calendario…</option>';
+  return '<label class="arow"><span class="an">Calendario</span><span class="av">'+uDot(col)+'<span class="avt">'+esc(lab)+'</span><span class="svb">'+svc+'</span></span>'+UCHV+'<select data-chg="sheet" data-f="icc" aria-label="Calendario">'+o+'</select></label>'}
+/* etichette Time Box (area, priorità) agganciate agli eventi esterni; si salvano su Drive con il resto */
+function xKey(sh){return sh.src==='ic'?'ic:'+(sh.href||''):'gc:'+(sh.eid||'')}
+function xTagOf(o){var k=o.src==='ic'?'ic:'+(o.href||''):'gc:'+(o.eid||'');return (st.xtag||{})[k]||null}
+function xTagRows(sh){
+  var ao='<option value=""'+(!sh.xar?' selected':'')+'>Nessuna</option>'+AK.map(function(a){return '<option value="'+a+'"'+(sh.xar===a?' selected':'')+'>'+AREAS[a]+'</option>'}).join('');
+  var po='<option value=""'+(!sh.xpr?' selected':'')+'>Da classificare</option>'+['A','B','C'].map(function(p){return '<option value="'+p+'"'+(sh.xpr===p?' selected':'')+'>'+{A:'A · Top priority',B:'B · minore',C:'C · nessuna urgenza'}[p]+'</option>'}).join('');
+  return '<div class="nvc">'+selRow('Area','xe','xar',ao,sh.xar?'<span class="achip a'+sh.xar+'">'+AREAS[sh.xar]+'</span>':'Nessuna')+selRow('Priorità','xe','xpr',po,sh.xpr?{A:'A · Top',B:'B · minore',C:'C · nessuna urgenza'}[sh.xpr]:'Da classificare')+'</div>'}
+function xTagSave(sh){var k=xKey(sh);if(!st.xtag)st.xtag={};if(sh.xar||sh.xpr)st.xtag[k]={a:sh.xar||'',p:sh.xpr||'',t:Date.now()};else delete st.xtag[k];save()}
+function xTagMove(sh,nk){if(!st.xtag)return;var k=xKey(sh),v=st.xtag[k];if(!v)return;delete st.xtag[k];if(nk)st.xtag[nk]=v;save()}
+/* spostamento tra servizi diversi (o verso Time Box): crea nel calendario di arrivo, poi toglie l'originale */
+async function extCross(sh,tgt){
+  var t=(sh.title||'').trim();if(!t){sh.err='Scrivi un titolo.';rSoft();return}
+  if(sh.rid){sh.err='Un evento ripetuto si sposta solo tra calendari dello stesso servizio. Per portarlo altrove crealo nel nuovo calendario ed elimina la serie.';rSoft();return}
+  if(sh.busy)return;sh.busy=1;var made=false,dest='',nk='';
+  try{toast('Sposto…');
+    if(tgt.indexOf('tb:')===0){var ar=tgt.slice(3);day(sh.date).blocks.push({id:uid(),s:+sh.s,n:+sh.n,title:t,area:ar,kind:'fixed',ref:'',st:'',loc:sh.loc||''});dest=AREAS[ar]+' (Time Box)';save()}
+    else if(tgt.indexOf('ic:')===0){var r=await icCall('PUT','/icloud/event',{calendar:tgt.slice(3),uid:'tbmv-'+uid()+'-'+Date.now()+'@timebox.audino',title:t,location:sh.loc||'',start:icISO(sh.date,+sh.s),end:icISO(sh.date,+sh.s+ +sh.n),alarms:[]});dest=icName(tgt.slice(3))+' (iCloud)';if(r&&r.href)nk='ic:'+r.href}
+    else{var tz=calTz(),gr=await gcFetch('/calendars/'+encodeURIComponent(tgt.slice(3))+'/events',{method:'POST',headers:CJ,body:JSON.stringify({summary:t,location:sh.loc||'',start:{dateTime:sh.date+'T'+calHM(+sh.s),timeZone:tz},end:{dateTime:sh.date+'T'+calHM(+sh.s+ +sh.n),timeZone:tz}})}),gj=await gr.json().catch(function(){return {}});var gcN=(ex.cals||[]).filter(function(c){return c.id===tgt.slice(3)})[0];dest=(gcN?gcN.name:'Google')+' (Google)';if(gj&&gj.id)nk='gc:'+gj.id}
+    made=true;
+    if(sh.src==='ic')await icCall('DELETE','/icloud/event',{href:sh.href,etag:sh.etag||null});
+    else await gcFetch('/calendars/'+encodeURIComponent(sh.cid0||sh.cid)+'/events/'+encodeURIComponent(sh.eid),{method:'DELETE'}).catch(function(e){if(!(e&&(e.status===404||e.status===410)))throw e});
+    if(sh.src==='ic'){Object.keys(ic.by).forEach(function(k){ic.by[k]=(ic.by[k]||[]).filter(function(x){return x.id!==sh.id})});icSave()}
+    else{Object.keys(ex.by).forEach(function(k){ex.by[k]=(ex.by[k]||[]).filter(function(x){return x.id!==sh.id})});extSave()}
+    if(tgt.indexOf('tb:')===0)xTagMove(sh,'');else xTagMove(sh,nk);
+    ui.sheet=null;render();toast('Spostato in '+dest);setTimeout(function(){if(icOn())icImport();if(impCfg().on&&gcHas())impRun()},700)
+  }catch(e){sh.busy=0;sh.err=made?'Creato in '+dest+', ma non tolto dal calendario di partenza: eliminalo da qui ('+((e&&e.message)||'errore')+').':((sh.src==='ic'||tgt.indexOf('ic:')===0)?icErr(e):((e&&e.message)||'errore'));rSoft()}}
+/* Nuovo calendario (iCloud o Google): si crea davvero nel servizio scelto */
+var NCOL=['#e5342f','#ff9500','#d9a400','#34c759','#2e6b3f','#1badf8','#2f5d8a','#8e44ad','#ff2d55','#8e8e93'];
+function newCalOpen(){var gok=(ex.cals||[]).length>0;if(!icOn()&&!gok){toast('Collega prima iCloud o Google Calendar');return}ui.ncBack=ui.sheet;ui.sheet={mode:'newcal',name:'',color:'#1badf8',svc:icOn()?'ic':'gc',err:''};render()}
+function newCalHtml(sh){
+  var X='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',OK='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var chk='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5342f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var gok=(ex.cals||[]).length>0;
+  function sv(k,lab,sub,ok){return '<button type="button" class="arow" data-act="nc-svc" data-v="'+k+'"'+(ok?'':' disabled')+' aria-pressed="'+(sh.svc===k)+'"><span class="an" style="display:flex;flex-direction:column;align-items:flex-start"><span>'+lab+'</span><span style="font:400 13px/1.3 var(--body);color:var(--muted)">'+sub+'</span></span><span class="av">'+(sh.svc===k?chk:'')+'</span></button>'}
+  return '<div class="sheet-bg" data-act="sheet-bg"><div class="sheet nv" role="dialog" aria-label="Nuovo calendario">'+
+    '<div class="nvh"><button type="button" class="nvb" data-act="nc-cancel" aria-label="Annulla">'+X+'</button><div class="nvhx"><b>Nuovo calendario</b></div><button type="button" class="nvb ok" data-act="nc-ok" aria-label="Crea"'+(sh.busy?' disabled':'')+'>'+OK+'</button></div>'+
+    '<div class="nvt" style="--bar:'+esc(sh.color)+'"><i class="nvbar"></i><input class="bst" data-chg="nc" data-f="name" placeholder="Nome del calendario" aria-label="Nome" value="'+esc(sh.name)+'" autocomplete="off"></div>'+
+    '<div class="nvs">Colore</div><div class="nvc" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:14px;justify-items:center">'+NCOL.map(function(c){return '<button type="button" data-act="nc-col" data-v="'+c+'" aria-label="Colore '+c+'" aria-pressed="'+(sh.color===c)+'" style="width:42px;height:42px;border-radius:21px;border:'+(sh.color===c?'3px solid var(--ink)':'0')+';background:'+c+'"></button>'}).join('')+'</div>'+
+    '<div class="nvs">Dove crearlo</div><div class="nvc">'+sv('ic','iCloud','anche nel Calendario di iPhone e Mac',icOn())+sv('gc','Google','anche in Gmail e Google Calendar',gok)+'</div>'+
+    '<div class="sub" style="padding:0 10px">I calendari di Time Box sono le aree (Lavoro, Famiglia, Persona): un calendario nuovo si crea su iCloud o su Google.</div>'+
+    (sh.err?'<div class="note err" style="margin:0">'+esc(sh.err)+'</div>':'')+'</div></div>'}
+async function newCalCreate(){
+  var sh=ui.sheet,name=(sh.name||'').trim();if(!name){sh.err='Scrivi il nome.';render();return}
+  if(sh.busy)return;sh.busy=1;sh.err='';render();
+  try{var key='';
+    if(sh.svc==='ic'){var r=await icCall('POST','/icloud/calendar',{name:name,color:sh.color});
+      var cl=(st.ic.cals||[]).slice();cl.push({href:r.href,name:name,color:sh.color,ro:0});st.ic.cals=cl;var rd=icCfg().rd.slice();if(rd.indexOf(r.href)<0)rd.push(r.href);st.ic.rd=rd;save();key='ic:'+r.href}
+    else{var gr=await gcFetch('/calendars',{method:'POST',headers:CJ,body:JSON.stringify({summary:name,timeZone:calTz()})}),gj=await gr.json();
+      try{await gcFetch('/users/me/calendarList/'+encodeURIComponent(gj.id)+'?colorRgbFormat=true',{method:'PATCH',headers:CJ,body:JSON.stringify({backgroundColor:sh.color,foregroundColor:'#ffffff'})})}catch(x){}
+      ex.cals=(ex.cals||[]).concat([{id:gj.id,name:name,acc:'owner',color:sh.color}]);extSave();key='gc:'+gj.id}
+    var b=ui.ncBack;ui.ncBack=null;ui.sheet=b||null;
+    if(b&&b.mode==='ext'){b.ucal=key;if(b.src==='ic'&&key.indexOf('ic:')===0)b.calh=key.slice(3);if(b.src!=='ic'&&key.indexOf('gc:')===0)b.cid=key.slice(3)}
+    else if(b&&key.indexOf('ic:')===0&&b.mode!=='filter')b.icc=key.slice(3);
+    render();toast('Calendario «'+name+'» creato su '+(sh.svc==='ic'?'iCloud':'Google'))
+  }catch(e){sh.busy=0;sh.err=sh.svc==='ic'?(/Percorso non trovato/.test((e&&e.message)||'')?'Per creare calendari iCloud va aggiornato il servizio su Cloudflare (Worker del 3 dic).':icErr(e)):((e&&e.message)||'errore');render()}}
 function icSheetOf(xe){var ik=null;Object.keys(ic.by).some(function(k){return (ic.by[k]||[]).indexOf(xe)>=0&&(ik=k)});var ch=xe.calh||xe.href.replace(/[^\/]+$/,'');
-  return {mode:'ext',src:'ic',id:xe.id,date:ik||st.date,from:ik||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,loc:xe.loc||'',href:xe.href,etag:xe.etag||'',rid:xe.rid||'',calh:ch,calh0:ch,err:''}}
+  var xt=xTagOf({src:'ic',href:xe.href})||{};return {mode:'ext',src:'ic',id:xe.id,date:ik||st.date,from:ik||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,loc:xe.loc||'',href:xe.href,etag:xe.etag||'',rid:xe.rid||'',calh:ch,calh0:ch,xar:xt.a||'',xpr:xt.p||'',err:''}}
 function icISO(date,k){return new Date(date+'T'+calHM(k)).toISOString()}
 /* spostamento o ridimensionamento di un evento iCloud dalla vista Giorno: subito a schermo, poi sul Calendario Apple */
 async function icQuick(xe,ns,nn){
@@ -3245,7 +3339,7 @@ async function icDelSheet(all){
     icMoveLocal(sh,function(){return false});ui.sheet=null;render();toast(sh.rid?'Eliminato solo questa volta dal Calendario Apple':'Evento eliminato dal Calendario Apple');setTimeout(icImport,600)
   }catch(e){sh.busy=0;if(e&&e.code==='nocon'){ui.sheet=null;icNocon();return}sh.err=icErr(e);rSoft()}}
 async function extSaveSheet(){
-  var sh=ui.sheet;if(!sh||sh.mode!=='ext')return;if(sh.src==='ic')return icSaveSheet();var tz=calTz(),t=(sh.title||'').trim();
+  var sh=ui.sheet;if(!sh||sh.mode!=='ext')return;xTagSave(sh);var tg=sh.ucal||'';if(tg&&(sh.src==='ic'?tg.indexOf('ic:')!==0:tg.indexOf('gc:')!==0))return extCross(sh,tg);if(sh.src==='ic')return icSaveSheet();var tz=calTz(),t=(sh.title||'').trim();
   if(!t){sh.err='Scrivi un titolo.';rSoft();return}
   if(sh.s+sh.n>NSLOT){sh.err='L\'evento supera la fine della giornata.';rSoft();return}
   try{toast('Salvo su Google Calendar\u2026');
@@ -3285,6 +3379,7 @@ function renderSheet(){
   if(sh&&sh.mode==='snz'){setSheet(snzHtml(sh));return}
   if(sh&&sh.mode==='ext'){setSheet(extHtml(sh));return}
   if(sh&&sh.mode==='filter'){setSheet(filterHtml());return}
+  if(sh&&sh.mode==='newcal'){setSheet(newCalHtml(sh));return}
   if(sh&&sh.mode==='stats'){setSheet(statsHtml());return}
   if(sh&&sh.mode==='vs'){setSheet(vsHtml(sh));return}
   if(sh&&sh.mode==='search'){setSheet(searchHtml(sh));var sq=document.getElementById('sq');if(sq&&!sh.f){sh.f=1;setTimeout(function(){try{sq.focus()}catch(x){}},120)}return}
@@ -4523,6 +4618,11 @@ document.addEventListener('click',function(e){
     case 'blk-slip':var bsl=d.blocks.filter(function(x){return x.id===id})[0];if(bsl){var se=slipBlock(bsl);if(se)toast(se)}break;
     case 'sheet-bg':if(e.target===t&&Date.now()-lastDateTs>900)ui.sheet=null;break;
     case 'sheet-close':ui.sheet=null;break;
+    case 'nc-open':newCalOpen();return;
+    case 'nc-cancel':ui.sheet=ui.ncBack||null;ui.ncBack=null;break;
+    case 'nc-col':if(ui.sheet&&ui.sheet.mode==='newcal'){var ni=document.querySelector('.sheet [data-chg=nc][data-f=name]');if(ni)ui.sheet.name=ni.value;ui.sheet.color=t.getAttribute('data-v')}break;
+    case 'nc-svc':if(ui.sheet&&ui.sheet.mode==='newcal'){var ni2=document.querySelector('.sheet [data-chg=nc][data-f=name]');if(ni2)ui.sheet.name=ni2.value;ui.sheet.svc=t.getAttribute('data-v')}break;
+    case 'nc-ok':if(ui.sheet&&ui.sheet.mode==='newcal'){var ni3=document.querySelector('.sheet [data-chg=nc][data-f=name]');if(ni3)ui.sheet.name=ni3.value;newCalCreate()}return;
     case 'sel-on':ui.sel={on:true,ids:{}};break;
     case 'sel-off':ui.sel={on:false,ids:{}};break;
     case 'sel-tog':if(i){if(whenOf(i.id)){toast('\u00ab'+i.text+'\u00bb \u00e8 gi\u00e0 in calendario: toglila prima')}else ui.sel.ids[id]=!ui.sel.ids[id]}break;
@@ -4637,7 +4737,7 @@ document.addEventListener('click',function(e){
     case 'g-login':gdLogin();return;
     case 'view-ext':var xe=extFind(t.getAttribute('data-id'));if(!xe)return;
       if(xe.src==='ic'&&xe.w&&xe.one&&xe.href){var ik=null;Object.keys(ic.by).some(function(k){return (ic.by[k]||[]).indexOf(xe)>=0&&(ik=k)});ui.sheet={mode:'ext',src:'ic',id:xe.id,date:ik||st.date,from:ik||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,loc:xe.loc||'',href:xe.href,etag:xe.etag||'',rid:xe.rid||'',calh:xe.calh||xe.href.replace(/[^\/]+$/,''),calh0:xe.calh||xe.href.replace(/[^\/]+$/,''),err:''};break}
-      if(xe.w&&xe.one&&xe.eid){var xk=null;Object.keys(ex.by).some(function(k){return (ex.by[k]||[]).indexOf(xe)>=0&&(xk=k)});ui.sheet={mode:'ext',id:xe.id,date:xk||st.date,from:xk||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,cid:xe.cid,cid0:xe.cid,eid:xe.eid,loc:xe.loc||'',err:''};break}
+      if(xe.w&&xe.one&&xe.eid){var xk=null;Object.keys(ex.by).some(function(k){return (ex.by[k]||[]).indexOf(xe)>=0&&(xk=k)});var xt2=xTagOf({src:'gc',eid:xe.eid})||{};ui.sheet={mode:'ext',id:xe.id,date:xk||st.date,from:xk||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,cid:xe.cid,cid0:xe.cid,eid:xe.eid,loc:xe.loc||'',xar:xt2.a||'',xpr:xt2.p||'',err:''};break}
       toast(xe.title+' \u00b7 '+slotLab(xe.s)+'\u2013'+slotLab(xe.s+xe.n)+(xe.cal?' \u00b7 '+xe.cal:'')+(xe.src==='ic'?' (Calendario Apple, sola lettura)':' (Google Calendar, sola lettura)')+(xe.src==='ic'&&xe.w&&!xe.one?' \u00b7 evento su pi\u00f9 giorni: si modifica nel Calendario Apple':''));return;
     case 'ext-save':extSaveSheet();return;
     case 'ext-del':if(ui.sheet&&ui.sheet.mode==='ext'){ui.sheet.askAll=0;if(!ui.sheet.ask){ui.sheet.ask=1;break}extDelSheet();return}break;
@@ -4690,10 +4790,13 @@ document.addEventListener('change',function(e){
   if(c==='date'){if(v)st.date=v}
   else if(c==='hours'){var h=parseFloat(v);if(h>=4&&h<=18)st.hours=h}
   else if(c==='edit'){var ebk=ui.sheet&&ui.sheet.bid?blkFind(ui.sheet):null,ei=item(ui.sheet&&(ui.sheet.id||(ebk&&ebk.ref)));if(ei){if(f==='text'){if(v.trim())ei.text=v.trim()}else if(f==='area'){ei.area=v;if(ei.pr==='A'&&ei.area)autoTop(ei);save();render();return}else if(f==='pr'){ei.pr=v;if(v==='D'&&(ei.status==='open'||ei.status==='prog'))ui.sheet=openDeleg(ei);if(v==='A'&&ei.area)autoTop(ei);save();render();return}else ei[f]=v}return}
+  else if(c==='nc'){if(ui.sheet&&ui.sheet.mode==='newcal')ui.sheet[f]=v;return}
   else if(c==='xe'){if(ui.sheet&&ui.sheet.mode==='ext'){var sx2=ui.sheet;sx2.err='';
+    if(f==='ucal'){if(v==='__new'){newCalOpen();return}sx2.ucal=v;if(sx2.src==='ic'&&v.indexOf('ic:')===0)sx2.calh=v.slice(3);if(sx2.src!=='ic'&&v.indexOf('gc:')===0)sx2.cid=v.slice(3);render();return}
+    if(f==='xar'||f==='xpr'){sx2[f]=v;render();return}
     if(f==='ts'||f==='te'){var tm2=/^(\d+):(\d+)/.exec(v||'');if(tm2){var q2=Math.round(((+tm2[1])*60+(+tm2[2])-S0)/5)/6;if(f==='ts'){var d2=+sx2.n;sx2.s=Math.max(0,Math.min(NSLOT-1/6,q2));sx2.n=d2}else sx2.n=Math.max(1/6,q2-+sx2.s)}var pl2=t.closest&&t.closest('.nvp'),ps2=pl2&&pl2.querySelector('span');if(ps2)ps2.textContent=v;if(f==='ts')render();return}
     sx2[f]=(f==='s'||f==='n')?+v:v;if(f==='date'){render();return}if(f==='title'||f==='loc'||f==='s'||f==='n')return}}
-  else if(c==='sheet'){if(!ui.sheet)return;if(f==='alsel'){var ac=alCur(ui.sheet),ix=+t.getAttribute('data-i')||0;if(v==='x')ac.splice(ix,1);else if(v==='')ac=[];else ac[ix]=+v;ui.sheet.al=ac.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(x,y){return x-y});render();return}ui.sheet[f]=v;if(f==='ts'||f==='te'){var tm=/^(\d+):(\d+)/.exec(v||'');if(tm){var q=Math.round(((+tm[1])*60+(+tm[2])-S0)/5)/6,sx=ui.sheet;if(f==='ts'){sx.s=Math.max(0,Math.min(NSLOT-1/6,q))}else sx.n=Math.max(1/6,q-+sx.s)}var pl=t.closest&&t.closest('.nvp'),ps=pl&&pl.querySelector('span');if(ps)ps.textContent=v;return}if(f==='e')ui.sheet.n=Math.max(1,+v-+ui.sheet.s);ui.sheet.err='';if(f==='src'){ui.sheet.frog=undefined;ui.sheet.tedit=false}if(f==='title')ui.sheet.tedit=true;if(f==='rep'||f==='rfq')repInit(ui.sheet);if(f==='loc'&&e.type==='change')setTimeout(ttAutoRun,0);if(f==='tt'){ui.sheet.ttMan=1;ui.sheet.ttAuto=0;ui.sheet.ttMsg=''}if(f==='who'||f==='title'||f==='note'||f==='loc'||f==='inv'||f==='url'||(f==='rcount'&&t.tagName!=='SELECT')||f==='name'||f==='riv'||f==='res')return;if(t.type==='date'&&t.closest&&t.closest('.nvp')){var dp=t.closest('.nvp'),dsp=dp.querySelector('span');if(dsp)dsp.textContent=v?nvDate(v):'Nessuna';return}if(t.type==='date'){lastDateTs=Date.now();setTimeout(render,350);return}}
+  else if(c==='sheet'){if(!ui.sheet)return;if(f==='icc'&&v==='__new'){newCalOpen();return}if(f==='alsel'){var ac=alCur(ui.sheet),ix=+t.getAttribute('data-i')||0;if(v==='x')ac.splice(ix,1);else if(v==='')ac=[];else ac[ix]=+v;ui.sheet.al=ac.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(x,y){return x-y});render();return}ui.sheet[f]=v;if(f==='ts'||f==='te'){var tm=/^(\d+):(\d+)/.exec(v||'');if(tm){var q=Math.round(((+tm[1])*60+(+tm[2])-S0)/5)/6,sx=ui.sheet;if(f==='ts'){sx.s=Math.max(0,Math.min(NSLOT-1/6,q))}else sx.n=Math.max(1/6,q-+sx.s)}var pl=t.closest&&t.closest('.nvp'),ps=pl&&pl.querySelector('span');if(ps)ps.textContent=v;return}if(f==='e')ui.sheet.n=Math.max(1,+v-+ui.sheet.s);ui.sheet.err='';if(f==='src'){ui.sheet.frog=undefined;ui.sheet.tedit=false}if(f==='title')ui.sheet.tedit=true;if(f==='rep'||f==='rfq')repInit(ui.sheet);if(f==='loc'&&e.type==='change')setTimeout(ttAutoRun,0);if(f==='tt'){ui.sheet.ttMan=1;ui.sheet.ttAuto=0;ui.sheet.ttMsg=''}if(f==='who'||f==='title'||f==='note'||f==='loc'||f==='inv'||f==='url'||(f==='rcount'&&t.tagName!=='SELECT')||f==='name'||f==='riv'||f==='res')return;if(t.type==='date'&&t.closest&&t.closest('.nvp')){var dp=t.closest('.nvp'),dsp=dp.querySelector('span');if(dsp)dsp.textContent=v?nvDate(v):'Nessuna';return}if(t.type==='date'){lastDateTs=Date.now();setTimeout(render,350);return}}
   else if(c==='deleg'){var dx=d.deleg.filter(function(x){return x.id===id})[0];if(dx)dx[f]=v}
   else if(c==='rana'){d.rana[f]=v;if(ui.sheet&&ui.sheet.mode==='rana'&&f!=='goal'){save();return}}
   else if(c==='goal'){var lv=t.getAttribute('data-lv'),ar=t.getAttribute('data-a'),per=gKey(lv,lv==='O'?thuOf(st.date):st.date);
@@ -5598,10 +5701,10 @@ async function icImport(){
 
 /* invio: blocchi Time Box -> calendari iCloud (stessi eventi preparati per Google, con avvisi e tutto il giorno) */
 /* calendario Apple scelto nel blocco: '' = automatico (per area), '-' = non inviare, altrimenti href del calendario iCloud */
-function icWritable(){return icCfg().cals.filter(function(c){return !c.ro})}
+function icWritable(){return icCfg().cals.slice()}
 function icAuto(ar){var w=icCfg().wr;return w[ar]||w.def||''}
 function icTarget(b,ar){var v=b&&b.icc||'';if(v==='-')return '';if(v&&icWritable().some(function(c){return c.href===v}))return v;return icAuto(ar)}
-function icRow(sh,ar){if(!icOn())return '';var W=icWritable();if(!W.length)return '';var au=icAuto(ar||''),v=sh.icc||'';
+function icRow(sh,ar){if(icOn())return uCalRowBlk(sh,ar);if(!icOn())return '';var W=icWritable();if(!W.length)return '';var au=icAuto(ar||''),v=sh.icc||'';
   var o='<option value=""'+(!v?' selected':'')+'>Automatico \u00b7 '+esc(au?icName(au):'non inviato')+'</option>'+W.map(function(c){return '<option value="'+esc(c.href)+'"'+(v===c.href?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'<option value="-"'+(v==='-'?' selected':'')+'>Non inviare</option>';
   return selRow('Calendario Apple','sheet','icc',o,v==='-'?'Non inviare':v?icName(v):(au?icName(au):'Non inviato'))}
 function icUsed(){try{return JSON.parse(localStorage.getItem('timebox-icused')||'[]')||[]}catch(e){return []}}
@@ -5696,11 +5799,12 @@ document.addEventListener('click',function(e){
   if(a==='off'){ic.del=true;icShow();return}
   if(a==='off0'){ic.del=false;icShow();return}
   if(a==='off2'){icOff();return}
+  if(a==='rd'&&ui.sheet&&ui.sheet.mode==='filter'){setTimeout(render,0)}
   if(a==='rd'){var h=t.getAttribute('data-h'),rd=icCfg().rd.slice(),i=rd.indexOf(h);if(i>=0)rd.splice(i,1);else rd.push(h);st.ic.rd=rd;save();icShow();icImport();return}
 });
 document.addEventListener('change',function(e){
   var t=e.target;if(!t||!t.getAttribute||t.getAttribute('data-ic')!=='wr')return;
-  var w=Object.assign({},icCfg().wr),k=t.getAttribute('data-k');if(t.value)w[k]=t.value;else delete w[k];st.ic.wr=w;save();icShow();icQueue(800)});
+  var w=Object.assign({},icCfg().wr),k=t.getAttribute('data-k');if(t.value)w[k]=t.value;else delete w[k];st.ic.wr=w;save();icShow();icQueue(800);if(ui.sheet&&ui.sheet.mode==='filter')render()});
 /* aggiornamento automatico dal Calendario Apple: ogni 30 s (app aperta) e al ritorno nell'app si confronta il "ctag" dei calendari
    scelti (cambia a ogni modifica fatta su iPhone, Mac o iCloud.com); solo se cambia si rileggono gli eventi */
 ic.ctag={};ic.chk=0;
@@ -5829,7 +5933,7 @@ function mergeDay(a,b,aNew){
 function mergeState(a,b,aNew){
   slotMig(a);slotMig(b);
   var r={date:a.date,hours:(aNew?a:b).hours||12,dump:mergeById(a.dump||[],b.dump||[],aNew),goals:mergeById(a.goals||[],b.goals||[],aNew),days:{},rev:{},rec:Object.assign({},(aNew?b:a).rec||{},(aNew?a:b).rec||{}),sb:1};
-  var cl=Object.assign({},(aNew?b:a).cal||{},(aNew?a:b).cal||{});if(Object.keys(cl).length)r.cal=cl;var icl=Object.assign({},(aNew?b:a).ic||{},(aNew?a:b).ic||{});if(Object.keys(icl).length)r.ic=icl;
+  var cl=Object.assign({},(aNew?b:a).cal||{},(aNew?a:b).cal||{});if(Object.keys(cl).length)r.cal=cl;var icl=Object.assign({},(aNew?b:a).ic||{},(aNew?a:b).ic||{});if(Object.keys(icl).length)r.ic=icl;var xtl=Object.assign({},(aNew?b:a).xtag||{},(aNew?a:b).xtag||{});if(Object.keys(xtl).length)r.xtag=xtl;
   var ks={};Object.keys(a.days||{}).concat(Object.keys(b.days||{})).forEach(function(k){ks[k]=1});
   Object.keys(ks).forEach(function(k){var x=(a.days||{})[k],y=(b.days||{})[k];r.days[k]=x&&y?mergeDay(x,y,aNew):(x||y)});
   var rk={};Object.keys(a.rev||{}).concat(Object.keys(b.rev||{})).forEach(function(k){rk[k]=1});
