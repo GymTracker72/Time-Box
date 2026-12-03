@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-03-1203">
+<meta name="tb-build" content="2026-12-03-1231">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -1575,6 +1575,20 @@ body.m-plan #sched{margin-top:14px}
 /* calendari unificati */
 .nv .svb{flex:none;font:600 11.5px/1 var(--body);color:var(--muted);border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:7px;padding:3px 6px;margin-left:2px}
 .nv .arow[disabled]{opacity:.45}
+
+/* nuovo evento provvisorio */
+#sched .nevt{position:absolute;left:2px;right:2px;z-index:6;border-radius:7px;background:var(--c);color:#fff;padding:5px 10px;box-shadow:0 6px 18px rgba(0,0,0,.22);font:700 16px/1.22 var(--body);overflow:hidden;pointer-events:none;transform-origin:50% 50%}
+#sched .nevt b{display:block;font-weight:700}
+#sched .nevt span{display:block;font-weight:500;font-size:13.5px;opacity:.9}
+#sched .nevt.pop{animation:nevtPop .46s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes nevtPop{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.04);opacity:1}78%{transform:scale(.985)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#sched .nevt.pop{animation:none}}
+
+/* scheda del nuovo evento a metà schermo: sopra resta visibile il blocco */
+#sheet .sheet-bg.half{background:transparent}
+#sheet .sheet-bg.half .sheet.nv{max-height:60%!important;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+#sheet .sheet-bg.hup .sheet.nv{animation:halfUp .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes halfUp{from{transform:translateY(40%)}to{transform:none}}
 </style>
 
 <div class="wrap">
@@ -3472,6 +3486,8 @@ function setSheet(h){
   var el=document.getElementById('sheet'),old=el.querySelector('.sheet'),sc=old?old.scrollTop:0;
   el.innerHTML=h;el.hidden=false;
   var nw=el.querySelector('.sheet');if(nw&&sc)nw.scrollTop=sc;
+  var bg=el.querySelector('.sheet-bg');if(bg){var hf=!!(ui.sheet&&ui.sheet.mode==='new'&&ui.sheet.gh&&!ui.sheet.full);bg.classList.toggle('half',hf);if(hf&&!ui.sheet.hu){ui.sheet.hu=1;bg.classList.add('hup')}
+    if(hf&&nw)nw.addEventListener('scroll',function(){if(nw.scrollTop>60&&ui.sheet&&ui.sheet.gh&&!ui.sheet.full){ui.sheet.full=1;bg.classList.remove('half')}},{passive:true})}
   var en=el.querySelector('.note.err');if(en){try{en.scrollIntoView({block:'center'})}catch(x){}}
 }
 /* ---- stampa A5 ---- */
@@ -4272,7 +4288,7 @@ function renderSched(d){
     var frog=fi&&b.ref===fi.id?'<span class="fr" style="color:#1f2a28">'+FROG+'</span>':'';
     var ttb=b.tt>0?'<div class="blk ttb" aria-hidden="true" style="top:'+((b.s-b.tt/30)*ROWH+1)+'px;height:'+Math.max(10,b.tt/30*ROWH-2)+'px;left:calc('+(L.c*100/L.n)+'% + 2px);width:calc('+(100*(L.span||1)/L.n)+'% - 4px);"><span>'+ttLab(b.tt)+'</span></div>':'';
     return ttb+'<div class="'+cls+'" data-s="'+b.s+'" data-n="'+b.n+'" style="'+style+'" data-act="view-block" data-id="'+b.id+'" role="button" tabindex="0" aria-label="Apri '+esc(b.title)+'">'+cbH(bst(b),'cyc-block',b.id)+frog+'<span class="hd ht" aria-hidden="true"></span><span class="hd hb" aria-hidden="true"></span><div>'+(cl[b.id]?'! ':'')+(b.rid?'↻ ':'')+esc(b.title)+(notesOf(b).length?' ✎':'')+'</div>'+(b.loc?'<div class="lc"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'+esc(b.loc)+'</div>':'')+(b.n>1?'<div class="sm">'+slotLab(b.s)+'–'+slotLab(b.s+b.n)+''+'</div>':'')+'</div>';
-  }).join('')+'</div>';
+  }).join('')+nGhost(ROWH)+'</div>';
   var tn=new Date(),tm=tn.getHours()*60+tn.getMinutes();
   if(tm>=S0&&tm<=S0+NSLOT*30)h+='<div class="nowline" id="nowline" style="top:'+((tm-S0)/30*ROWH)+'px"><span class="nt">'+pad(tn.getHours())+':'+pad(tn.getMinutes())+'</span><i></i></div>';
   document.getElementById('sched').innerHTML=h;if(tm>=S0&&tm<=S0+NSLOT*30)nearHide(tm);
@@ -5105,9 +5121,20 @@ document.addEventListener('click',function(e){
   if(ui.clip){pasteAt(st.date,k);render();return}
   var d=day(),n=1;
   while(n>1&&(k+n>NSLOT||d.blocks.some(function(b){return overlap(b,{s:k,n:n})})))n--;
-  ui.msg='';ui.sheet={mode:'new',date:st.date,s:k,n:slotN(st.date,k,2),kind:'flex',title:'',area:'P',pr:'B',src:'',rep:'',rend:'n',rdate:'',rcount:10,err:''};
-  render();
+  ui.msg='';var ns={mode:'new',date:st.date,s:k,n:slotN(st.date,k,2),kind:'flex',title:'',area:'P',pr:'B',src:'',rep:'',rend:'n',rdate:'',rcount:10,err:'',gh:1};
+  if(ui.newG)return;ui.newG={date:ns.date,s:ns.s,n:ns.n,pop:1};render();
+  try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}
+  setTimeout(function(){ui.newG=null;if(st.date!==ns.date||ui.sheet){render();return}ui.sheet=ns;render();
+    var gv=document.querySelector('#sched .nevt');if(gv){var y=gv.getBoundingClientRect().top-innerHeight*.2;if(Math.abs(y)>8)try{window.scrollBy({top:y,behavior:'smooth'})}catch(x){window.scrollBy(0,y)}}},520);
 });
+document.addEventListener('input',function(e){var t=e.target;if(!ui.sheet||!ui.sheet.gh||!t.classList||!t.classList.contains('bst')||!t.closest('#sheet'))return;var g=document.querySelector('#sched .nevt b');if(g)g.textContent=t.value.trim()||'Nuovo evento'});
+/* blocco provvisorio "Nuovo evento" come nel Calendario Apple: compare con un rimbalzo, poi si apre la scheda */
+function nGhost(R){
+  var g=ui.newG,sh=ui.sheet;
+  if(!g&&sh&&sh.mode==='new'&&sh.gh&&sh.date===st.date)g=sh;
+  if(!g||g.date!==st.date)return '';
+  var ar=(g===sh?sh.area:'P')||'P',t=(g===sh&&sh.title||'').trim()||'Nuovo evento';
+  return '<div class="nevt'+(g.pop?' pop':'')+'" aria-hidden="true" style="--c:var(--'+({L:'blue',F:'green',P:'red'}[ar]||'red')+');top:'+(g.s*R+1)+'px;height:'+Math.max(R,g.n*R-2)+'px"><b>'+esc(t)+'</b><span>'+slotLab(g.s)+' – '+slotLab(g.s+g.n)+'</span></div>'}
 
 /* ---- Blocchi nella vista Giorno, come nel Calendario Apple ----
    tocco: seleziona (maniglie in alto e in basso); tocco sul selezionato: apre la scheda
