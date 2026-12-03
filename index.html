@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-03-1115">
+<meta name="tb-build" content="2026-12-03-1129">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -1563,6 +1563,11 @@ body.m-plan #sched{margin-top:14px}
 #adstrip .adl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 #adstrip .adc{border-radius:16px!important;min-height:30px;padding:4px 12px!important;font:700 16px/1.2 var(--body)!important}
 #adstrip .adc.g{background:color-mix(in srgb,#8e8e93 16%,var(--bg))!important;box-shadow:none!important;color:color-mix(in srgb,#5a6a85 85%,#000)!important}
+
+/* intestazione della scheda evento (Apple/Google) */
+.nv .nvhx{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nv .nvhx b{font:700 18px/1.1 var(--body);color:var(--ink)}
+.nv .nvhx span{font:500 13px/1.1 var(--body);color:var(--muted)}
 </style>
 
 <div class="wrap">
@@ -3143,28 +3148,32 @@ function filterHtml(){
     '<div class="arows">'+row('\u0001tb','Time Box',tb)+cals.map(function(c){return row(c.name,c.name,h.indexOf(c.name)<0)}).join('')+'</div>'+
     (cals.length?'':'<div class="sub">Gli altri calendari compaiono qui quando colleghi Google Calendar e attivi l\'importazione, in fondo alla pagina.</div>')+'</div></div>'}
 function extHtml(sh){
-  var so='',dn='';for(var i=0;i<NSLOT;i++)so+='<option value="'+i+'"'+(Math.abs(i-sh.s)<.01?' selected':'')+'>'+slotLab(i)+'</option>';
-  for(var q=1;q<=24;q++)dn+='<option value="'+q+'"'+(Math.abs(q-sh.n)<.01?' selected':'')+'>'+hm(q*30)+'</option>';
-  if(Math.abs(Math.round(sh.s)-sh.s)>.01)so='<option value="'+sh.s+'" selected>'+slotLab(sh.s)+'</option>'+so;
-  if(Math.abs(Math.round(sh.n)-sh.n)>.01)dn='<option value="'+sh.n+'" selected>'+hm(sh.n*30)+'</option>'+dn;
-  return '<div class="sheet-bg" data-act="sheet-bg"><div class="sheet prep bs jb" role="dialog" aria-label="'+(sh.src==='ic'?'Evento Calendario Apple':'Evento Google')+'"><div class="shd"><button type="button" class="shl a" style="display:inline-flex" data-act="sheet-close">Annulla</button><span class="sht">Evento</span><button type="button" class="shs" style="display:inline-flex;align-items:center" data-act="ext-save">Salva</button></div>'+
-  '<div class="tcard"><input class="bst" data-chg="xe" data-f="title" placeholder="Titolo" aria-label="Titolo" value="'+esc(sh.title)+'" autocomplete="off"></div>'+
-  dcardTop(sh,false,'xe','<label><span class="lbl">Data</span><input type="date" data-chg="xe" data-f="date" value="'+esc(sh.date)+'"></label>'+
-  '<label><span class="lbl">Inizio</span><select data-chg="xe" data-f="s">'+so+'</select></label>'+
-  '<label><span class="lbl">Durata</span><select data-chg="xe" data-f="n">'+dn+'</select></label>',sh.src==='ic'?icCalRow(sh):'<div class="arow"><span class="an">Calendario</span><span class="av"><span class="achip">'+esc(sh.cal||'Google')+'</span></span></div>')+
-  '<div class="sub">'+(sh.src==='ic'?'Le modifiche vanno anche sul Calendario Apple.'+(sh.rid?' \u00c8 un evento ripetuto: cambi solo questa volta, le altre restano come sono.'+(sh.calh!==sh.calh0?' Il cambio di calendario vale invece per tutte le ripetizioni, come nel Calendario Apple.':''):''):'Le modifiche vanno anche su Google Calendar.')+'</div>'+
-  (sh.err?'<div class="note err" style="margin:0">'+esc(sh.err)+'</div>':'')+
-  (sh.src==='ic'&&sh.rid?'<button type="button" class="arow dang" data-act="ext-delall">'+(sh.askAll?'Conferma: elimina tutta la serie':'Elimina tutta la serie')+'</button>':'')+
-  '<button type="button" class="arow dang" data-act="ext-del">'+(sh.src==='ic'?(sh.ask?(sh.rid?'Conferma: elimina solo questa volta':'Conferma: elimina dal Calendario Apple'):(sh.rid?'Elimina solo questa volta':'Elimina evento')):(sh.ask?'Conferma: elimina da Google Calendar':'Elimina evento'))+'</button></div></div>'}
+  /* stessa scheda dei blocchi Time Box (stile Apple): titolo, Inizio/Fine, Calendario, Posizione con suggerimenti e Mappe */
+  var isI=sh.src==='ic',cc=isI?(icCfg().cals.filter(function(c){return c.href===sh.calh})[0]||{}):{},col=(isI?cc.color:'#4285f4')||'#8e8e93',e0=+sh.s+ +sh.n;
+  var X='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',OK='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var when='<div class="nvc"><div class="nvr"><span class="an">Inizio</span><span class="nvv">'+nvPill(nvDate(sh.date),'<input type="date" data-chg="xe" data-f="date" value="'+esc(sh.date)+'" aria-label="Data">')+nvPill(slotLab(+sh.s),'<input type="time" step="300" data-chg="xe" data-f="ts" value="'+slotLab(+sh.s)+'" aria-label="Ora di inizio">')+'</span></div>'+
+    '<div class="nvr"><span class="an">Fine</span><span class="nvv">'+nvPill(nvDate(sh.date),'',true)+nvPill(slotLab(e0),'<input type="time" step="300" data-chg="xe" data-f="te" value="'+slotLab(e0)+'" aria-label="Ora di fine">')+'</span></div>'+
+    (isI?icCalRow(sh):'<div class="arow"><span class="an">Calendario</span><span class="av"><i style="display:inline-block;width:12px;height:12px;border-radius:6px;flex:none;background:'+col+'"></i>'+esc(sh.cal||'Google')+'</span></div>')+'</div>';
+  var pos='<div class="nvs">Posizione</div><div class="nvc"><label class="arow nvl"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input class="locin" data-chg="xe" data-f="loc" placeholder="Luogo o videochiamata" value="'+esc(sh.loc||'')+'" autocomplete="off" aria-label="Luogo">'+mapIcon(sh.loc,sh.ll)+'</label><div id="locsug" class="nvsug"></div></div>';
+  var note=isI?'Le modifiche vanno sul Calendario Apple.'+(sh.rid?' È un evento ripetuto: orari, titolo e luogo cambiano solo questa volta'+(sh.calh!==sh.calh0?'; il calendario cambia per tutte le ripetizioni':'')+'.':'')+' Avvisi e note restano quelli del Calendario Apple.':'Le modifiche vanno su Google Calendar.';
+  var del=(isI&&sh.rid?'<button type="button" class="arow dang" data-act="ext-delall">'+(sh.askAll?'Conferma: elimina tutta la serie':'Elimina tutta la serie')+'</button>':'')+
+    '<button type="button" class="arow dang" data-act="ext-del">'+(isI?(sh.ask?(sh.rid?'Conferma: elimina solo questa volta':'Conferma: elimina dal Calendario Apple'):(sh.rid?'Elimina solo questa volta':'Elimina evento')):(sh.ask?'Conferma: elimina da Google Calendar':'Elimina evento'))+'</button>';
+  return '<div class="sheet-bg" data-act="sheet-bg"><div class="sheet nv" role="dialog" aria-label="'+(isI?'Evento Calendario Apple':'Evento Google')+'">'+
+    '<div class="nvh"><button type="button" class="nvb" data-act="sheet-close" aria-label="Chiudi">'+X+'</button><div class="nvhx"><b>Evento</b><span>'+(isI?'Calendario Apple':'Google Calendar')+'</span></div><button type="button" class="nvb ok" data-act="ext-save" aria-label="Salva">'+OK+'</button></div>'+
+    '<div class="nvt" style="--bar:'+esc(col)+'"><i class="nvbar"></i><textarea class="bst" rows="1" data-chg="xe" data-f="title" placeholder="Titolo" aria-label="Titolo" autocomplete="off">'+esc(sh.title)+'</textarea></div>'+
+    when+pos+
+    '<div class="sub" style="padding:0 10px">'+note+'</div>'+
+    (sh.err?'<div class="note err" style="margin:0">'+esc(sh.err)+'</div>':'')+
+    '<div class="nvc">'+del+'</div></div></div>'}
 /* eventi del Calendario Apple modificati dal Time Box (il Worker cambia solo titolo, luogo e orari; una ripetizione alla volta) */
 function icErr(e){var m=(e&&e.message)||'errore';return /Percorso non trovato/.test(m)?'Per modificare gli eventi del Calendario Apple va aggiornato il servizio iCloud su Cloudflare (Worker del 1 dic 18:55).':m}
 function icCalRow(sh){
-  var all=icCfg().cals,cur=all.filter(function(c){return c.href===sh.calh})[0],ws=all.filter(function(c){return !c.ro});
+  var all=icCfg().cals,cur=all.filter(function(c){return c.href===sh.calh})[0],ws=all.slice();
   var dot=function(c){return '<i style="display:inline-block;width:12px;height:12px;border-radius:6px;flex:none;background:'+esc((c&&c.color)||'#8e8e93')+'"></i>'};
   var lab=(cur&&cur.name)||sh.cal||'iCloud';
-  if(ws.length<2||(cur&&cur.ro))return '<div class="arow"><span class="an">Calendario</span><span class="av">'+dot(cur)+esc(lab)+'</span></div>';
+  if(ws.length<2)return '<div class="arow"><span class="an">Calendario</span><span class="av">'+dot(cur)+esc(lab)+'</span></div>';
   if(!ws.some(function(c){return c.href===sh.calh}))ws=[{href:sh.calh,name:lab}].concat(ws);
-  return '<div class="arow"><span class="an">Calendario</span><span class="av">'+dot(cur)+esc(lab)+'<svg class="achv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></span><select data-chg="xe" data-f="calh" aria-label="Calendario">'+ws.map(function(c){return '<option value="'+esc(c.href)+'"'+(c.href===sh.calh?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select></div>'}
+  return '<label class="arow"><span class="an">Calendario</span><span class="av">'+dot(cur)+esc(lab)+'</span><svg class="achv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.5l5-5 5 5M7 14.5l5 5 5-5"/></svg><select data-chg="xe" data-f="calh" aria-label="Calendario">'+ws.map(function(c){return '<option value="'+esc(c.href)+'"'+(c.href===sh.calh?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select></label>'}
 function icEditable(xe){return !!(xe&&xe.src==='ic'&&xe.w&&xe.one&&xe.href)}
 function icSheetOf(xe){var ik=null;Object.keys(ic.by).some(function(k){return (ic.by[k]||[]).indexOf(xe)>=0&&(ik=k)});var ch=xe.calh||xe.href.replace(/[^\/]+$/,'');
   return {mode:'ext',src:'ic',id:xe.id,date:ik||st.date,from:ik||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,loc:xe.loc||'',href:xe.href,etag:xe.etag||'',rid:xe.rid||'',calh:ch,calh0:ch,err:''}}
@@ -4667,7 +4676,9 @@ document.addEventListener('change',function(e){
   if(c==='date'){if(v)st.date=v}
   else if(c==='hours'){var h=parseFloat(v);if(h>=4&&h<=18)st.hours=h}
   else if(c==='edit'){var ebk=ui.sheet&&ui.sheet.bid?blkFind(ui.sheet):null,ei=item(ui.sheet&&(ui.sheet.id||(ebk&&ebk.ref)));if(ei){if(f==='text'){if(v.trim())ei.text=v.trim()}else if(f==='area'){ei.area=v;if(ei.pr==='A'&&ei.area)autoTop(ei);save();render();return}else if(f==='pr'){ei.pr=v;if(v==='D'&&(ei.status==='open'||ei.status==='prog'))ui.sheet=openDeleg(ei);if(v==='A'&&ei.area)autoTop(ei);save();render();return}else ei[f]=v}return}
-  else if(c==='xe'){if(ui.sheet&&ui.sheet.mode==='ext'){ui.sheet[f]=(f==='s'||f==='n')?+v:v;ui.sheet.err='';if(f==='title'||f==='loc'||f==='date'||f==='s'||f==='n')return}}
+  else if(c==='xe'){if(ui.sheet&&ui.sheet.mode==='ext'){var sx2=ui.sheet;sx2.err='';
+    if(f==='ts'||f==='te'){var tm2=/^(\d+):(\d+)/.exec(v||'');if(tm2){var q2=Math.round(((+tm2[1])*60+(+tm2[2])-S0)/5)/6;if(f==='ts'){var d2=+sx2.n;sx2.s=Math.max(0,Math.min(NSLOT-1/6,q2));sx2.n=d2}else sx2.n=Math.max(1/6,q2-+sx2.s)}var pl2=t.closest&&t.closest('.nvp'),ps2=pl2&&pl2.querySelector('span');if(ps2)ps2.textContent=v;if(f==='ts')render();return}
+    sx2[f]=(f==='s'||f==='n')?+v:v;if(f==='date'){render();return}if(f==='title'||f==='loc'||f==='s'||f==='n')return}}
   else if(c==='sheet'){if(!ui.sheet)return;if(f==='alsel'){var ac=alCur(ui.sheet),ix=+t.getAttribute('data-i')||0;if(v==='x')ac.splice(ix,1);else if(v==='')ac=[];else ac[ix]=+v;ui.sheet.al=ac.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(x,y){return x-y});render();return}ui.sheet[f]=v;if(f==='ts'||f==='te'){var tm=/^(\d+):(\d+)/.exec(v||'');if(tm){var q=Math.round(((+tm[1])*60+(+tm[2])-S0)/5)/6,sx=ui.sheet;if(f==='ts'){sx.s=Math.max(0,Math.min(NSLOT-1/6,q))}else sx.n=Math.max(1/6,q-+sx.s)}var pl=t.closest&&t.closest('.nvp'),ps=pl&&pl.querySelector('span');if(ps)ps.textContent=v;return}if(f==='e')ui.sheet.n=Math.max(1,+v-+ui.sheet.s);ui.sheet.err='';if(f==='src'){ui.sheet.frog=undefined;ui.sheet.tedit=false}if(f==='title')ui.sheet.tedit=true;if(f==='rep'||f==='rfq')repInit(ui.sheet);if(f==='loc'&&e.type==='change')setTimeout(ttAutoRun,0);if(f==='tt'){ui.sheet.ttMan=1;ui.sheet.ttAuto=0;ui.sheet.ttMsg=''}if(f==='who'||f==='title'||f==='note'||f==='loc'||f==='inv'||f==='url'||(f==='rcount'&&t.tagName!=='SELECT')||f==='name'||f==='riv'||f==='res')return;if(t.type==='date'&&t.closest&&t.closest('.nvp')){var dp=t.closest('.nvp'),dsp=dp.querySelector('span');if(dsp)dsp.textContent=v?nvDate(v):'Nessuna';return}if(t.type==='date'){lastDateTs=Date.now();setTimeout(render,350);return}}
   else if(c==='deleg'){var dx=d.deleg.filter(function(x){return x.id===id})[0];if(dx)dx[f]=v}
   else if(c==='rana'){d.rana[f]=v;if(ui.sheet&&ui.sheet.mode==='rana'&&f!=='goal'){save();return}}
