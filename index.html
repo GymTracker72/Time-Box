@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-03-0908">
+<meta name="tb-build" content="2026-12-03-1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -1535,6 +1535,34 @@ body.kbd .sheet-bg .sheet{max-height:100%!important}
 .bmenu button+button{border-left:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:0}
 .bmenu button.rd{color:#ff3b30}
 .bmenu button:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+
+/* ===== Intestazione vista Giorno come Calendario Apple ===== */
+html,body.m-plan{overflow-x:hidden}
+body.m-plan #phead{padding:calc(8px + env(safe-area-inset-top,0px)) 0 0!important;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)!important}
+#phead .ptop2{height:52px!important;padding:0 16px!important;align-items:center}
+#phead .pmo2{height:40px!important;margin:0!important;padding:0 16px 0 10px!important;gap:6px!important;border-radius:20px!important;background:var(--surface)!important;box-shadow:0 0 0 .5px color-mix(in srgb,var(--ink) 10%,transparent),0 2px 10px rgba(0,0,0,.08)!important;font:700 22px/1 var(--body)!important;letter-spacing:-.01em!important;color:var(--ink)!important}
+#phead .pmo2 svg{color:var(--ink)!important;width:22px;height:22px}
+#phead .pcap{display:inline-flex;align-items:center;height:40px;padding:0 6px;border-radius:20px;background:var(--surface);box-shadow:0 0 0 .5px color-mix(in srgb,var(--ink) 10%,transparent),0 2px 10px rgba(0,0,0,.08)}
+#phead .pcap .pdt{width:44px;height:40px;border:0;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+#phead .pcap .pdt svg{width:24px;height:24px}
+#phead .pstrip{margin-top:6px!important;padding:0 0 8px}
+#phead .pstrip .pcol{gap:8px!important}
+#phead .w2l{font:700 12.5px/1 var(--body)!important;color:var(--ink)!important}
+#phead .w2l.we{color:#8e8e93!important}
+#phead .w2n{font:600 23px/1 var(--body)!important;height:32px!important;min-width:34px!important;padding:0 5px!important;border-radius:9px!important;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+#phead .w2n.we:not(.sel):not(.tdy){color:#8e8e93!important}
+#phead .w2n.sel{background:var(--ink)!important;color:var(--bg)!important}
+#phead .w2n.tdy:not(.sel){background:transparent!important;color:#ff3b30!important}
+#phead .w2n.tdy.sel{background:#ff3b30!important;color:#fff!important}
+#phead .pdl{border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);text-align:center;font:700 18px/1 var(--body);color:var(--ink);padding:11px 8px}
+body.m-plan #sched{margin-top:14px}
+/* riga Tutto il giorno */
+#adstrip{padding:0!important;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+#adstrip .adst{display:flex;align-items:flex-start;gap:6px;padding:5px 2px 5px 0}
+#adstrip .adk{flex:none;width:72px;text-align:center;font:500 15px/1.15 var(--body);color:#8e8e93;text-transform:none;letter-spacing:0;padding-top:2px}
+#adstrip .adl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#adstrip .adc{border-radius:16px!important;min-height:30px;padding:4px 12px!important;font:700 16px/1.2 var(--body)!important}
+#adstrip .adc.g{background:color-mix(in srgb,#8e8e93 16%,var(--bg))!important;box-shadow:none!important;color:color-mix(in srgb,#5a6a85 85%,#000)!important}
 </style>
 
 <div class="wrap">
@@ -2002,8 +2030,10 @@ function renderPHead(){
   var ldt=(st.date>=pl&&st.date<=addDays(pl,6))?dt:parse(addDays(pl,3));
   var mn=MON[ldt.getMonth()],mo=hmenuHtml();
   var h='<div class="ptop2"><button type="button" class="pmo2" data-act="nav-back" aria-label="Indietro"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="pml">'+pMonLab(ldt)+'</span></button>'+
-    '<div class="pr2 hbt">'+'<button type="button" class="pdt" data-act="hm-tog" aria-label="Cerca, stampa e altro" aria-haspopup="menu" aria-expanded="'+(!!ui.hmenu)+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg></button><button type="button" class="ppl" data-act="blk-new" aria-label="Nuovo blocco. Tieni premuto per Cerca, Filtra e Stampa" aria-haspopup="menu"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>'+mo+'</div></div>';
+    '<div class="pr2 hbt"><span class="pcap">'+'<button type="button" class="pdt" data-act="hm-tog" aria-label="Cerca, stampa e altro" aria-haspopup="menu" aria-expanded="'+(!!ui.hmenu)+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg></button></span><button type="button" class="ppl" data-act="blk-new" aria-label="Nuovo blocco. Tieni premuto per Cerca, Filtra e Stampa" aria-haspopup="menu"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>'+mo+'</div></div>';
   h+='<div class="pstrip" data-r0="'+r0+'">'+days.map(function(x){var g=parse(x),wd=(g.getDay()+6)%7,we=wd>4?' we':'';return '<button type="button" class="pcol'+(g.getDate()===1?' pm1':'')+'" data-act="pday" data-d="'+x+'" aria-label="'+DOW[g.getDay()]+' '+g.getDate()+' '+MON[g.getMonth()]+'"><span class="w2l'+we+'">'+'LMMGVSD'.charAt(wd)+'</span><span class="w2n'+we+(x===today?' tdy':'')+(x===st.date?' sel':'')+'">'+g.getDate()+'</span></button>'}).join('')+'</div>';
+  var wdl=dt.toLocaleDateString('it-IT',{weekday:'long'}),msl=dt.toLocaleDateString('it-IT',{month:'short'}).replace('.','');
+  h+='<div class="pdl">'+wdl.charAt(0).toUpperCase()+wdl.slice(1)+' - '+dt.getDate()+' '+msl+' '+dt.getFullYear()+'</div>';
   if(el._h!==h){el._h=h;el.innerHTML=h}
   pStripPos();
 }
@@ -4719,7 +4749,7 @@ function adSwitch(on){return '<button type="button" class="arow" data-act="ad-to
 function adStrip(x,withDue){
   var own=adOn(x),gx=adExtOn(x),du=withDue?st.dump.filter(function(i){return i.due===x&&i.st!=='d'&&i.status!=='discard'}):[];
   if(!own.length&&!gx.length&&!du.length)return '';
-  var h='<div class="adst"><span class="adk">tutto il giorno</span><div class="adl">';
+  var h='<div class="adst"><span class="adk">Tutto il giorno</span><div class="adl">';
   own.forEach(function(e){var n=adDays(e.from,e.to||e.from),k=adDays(e.from,x);
     h+='<button type="button" class="adc" data-act="ad-open" data-id="'+e.id+'" style="background:'+adCol(e.area)+'"><span class="t">'+esc(e.title)+'</span>'+(n>1?'<span class="m">'+parse(e.from).getDate()+' – '+adLab(e.to).slice(4)+' · giorno '+k+' di '+n+'</span>':'')+'</button>'});
   gx.forEach(function(e){h+='<span class="adc g"><span class="t">'+esc(e.title)+'</span><span class="m">'+esc(e.cal)+'</span></span>'});
@@ -5912,7 +5942,7 @@ document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='ogg
   function reset(){if(el){el.style.transition='transform .18s,opacity .18s';el.style.transform='';el.style.opacity=''}drag=false}
   function start(e){
     ok=false;drag=false;if(!{oggi:1,plan:1,sett:1,mese:1,anno:1}[ui.mode]||ui.sheet||document.getElementById('quote')||e.touches.length!==1)return;
-    var tg=e.target;if(tg.closest&&tg.closest('.swit,.swdel,.sw,.rz,.cb,input,textarea,select,#sheet,#toast,#clipbar,#phead .pstrip'))return;
+    var tg=e.target;if(tg.closest&&tg.closest('.swit,.swdel,.sw,.rz,.cb,input,textarea,select,#sheet,#toast,#clipbar,#phead .pstrip,#sched .blk.sel,.bmenu'))return;
     var p=e.touches[0];
     /* sulla fila dei giorni in Pianifica lo scorrimento cambia settimana */
     wk=ui.mode==='plan'&&!!(tg.closest&&tg.closest('.pstrip'));
@@ -5920,12 +5950,25 @@ document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='ogg
   function move(e){
     if(!ok)return;var p=e.touches[0];xl=p.clientX;yl=p.clientY;var dx=xl-x0,dy=yl-y0;
     if(!drag){if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.2){drag=true;if(el)el.style.transition='none'}else if(Math.abs(dy)>Math.abs(dx)*1.2&&Math.abs(dy)>14){ok=false;return}}
-    if(drag&&el){el.style.transform='translateX('+Math.max(-90,Math.min(90,dx*.45))+'px)';el.style.opacity=String(1-Math.min(.35,Math.abs(dx)/500))}}
+    if(document.body.classList.contains('ddrag')){ok=false;reset();return}
+    if(drag&&el){if(ui.mode==='plan'&&!wk){if(e.cancelable)e.preventDefault();el.style.transform='translate3d('+dx+'px,0,0)';return}
+      el.style.transform='translateX('+Math.max(-90,Math.min(90,dx*.45))+'px)';el.style.opacity=String(1-Math.min(.35,Math.abs(dx)/500))}}
   function end(e){
     if(!ok)return;ok=false;
     var p=(e.changedTouches&&e.changedTouches[0])||{clientX:xl,clientY:yl};
-    var dx=p.clientX-x0,dy=p.clientY-y0;reset();
+    var dx=p.clientX-x0,dy=p.clientY-y0;
     var dt0=Math.max(1,Date.now()-t0),flick=Math.abs(dx)>=28&&Math.abs(dx)/dt0>0.35;
+    /* vista Giorno: la pagina segue il dito e scivola sul giorno accanto, come nel Calendario Apple */
+    if(ui.mode==='plan'&&!wk&&el&&drag){
+      var W=el.offsetWidth||window.innerWidth,go=Math.abs(dx)>W*0.28||flick,sg0=dx<0?1:-1,e0=el;drag=false;
+      if(!go){e0.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';e0.style.transform='translate3d(0,0,0)';return}
+      e0.style.transition='transform .16s cubic-bezier(.4,0,1,1)';e0.style.transform='translate3d('+(-sg0*W)+'px,0,0)';
+      setTimeout(function(){var sy0=window.scrollY;st.date=addDays(st.date,sg0);render();window.scrollTo(0,sy0);
+        e0.style.transition='none';e0.style.transform='translate3d('+(sg0*W)+'px,0,0)';void e0.offsetWidth;
+        e0.style.transition='transform .22s cubic-bezier(0,0,.2,1)';e0.style.transform='translate3d(0,0,0)';
+        setTimeout(function(){e0.style.transition='';e0.style.transform=''},240)},165);
+      return}
+    reset();
     if(dt0>1500||(Math.abs(dx)<40&&!flick)||Math.abs(dx)<Math.abs(dy)*1.1)return;
     var sg=dx<0?1:-1,md=ui.mode,msg;
     if(md==='mese'&&!ui.mdet&&!touchLand())return;
@@ -5936,7 +5979,7 @@ document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='ogg
     render();toast(msg);
     window.scrollTo(0,0)}
   document.addEventListener('touchstart',start,{passive:true});
-  document.addEventListener('touchmove',move,{passive:true});
+  document.addEventListener('touchmove',move,{passive:false});
   document.addEventListener('touchend',end,{passive:true});
   document.addEventListener('touchcancel',function(){if(ok&&drag)end({});else{ok=false;reset()}},{passive:true});
 })();
