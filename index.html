@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-05-0432">
+<meta name="tb-build" content="2026-12-05-0504">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -3185,15 +3185,21 @@ function extHtml(sh){
   var X='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',OK='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var when='<div class="nvc"><div class="nvr"><span class="an">Inizio</span><span class="nvv">'+nvPill(nvDate(sh.date),'<input type="date" data-chg="xe" data-f="date" value="'+esc(sh.date)+'" aria-label="Data">')+nvPill(slotLab(+sh.s),'<input type="time" step="300" data-chg="xe" data-f="ts" value="'+slotLab(+sh.s)+'" aria-label="Ora di inizio">')+'</span></div>'+
     '<div class="nvr"><span class="an">Fine</span><span class="nvv">'+nvPill(nvDate(sh.date),'',true)+nvPill(slotLab(e0),'<input type="time" step="300" data-chg="xe" data-f="te" value="'+slotLab(e0)+'" aria-label="Ora di fine">')+'</span></div>'+
-    uCalRowExt(sh)+'</div>'+xTagRows(sh);
+    '<div class="nvs" style="margin-top:4px">Avvisi</div>'+(sh.alDef?'<div class="sub" style="padding:0 10px">Ora usa gli avvisi predefiniti del calendario; se li cambi qui valgono solo per questo evento.</div>':'')+'</div>';
+  var alh=alHtml(sh,true);if(!alh){var cur=alCur(sh);alh=''}
+  when=when.replace('<div class="nvs" style="margin-top:4px">Avvisi</div>','')+(alh?'<div class="nvc">'+alh.replace(/data-chg="sheet"/g,'data-chg="xe"')+'</div>':'');
+  var top='<div class="nvc">'+uCalRowExt(sh)+'</div>'+xTagRows(sh);
   var pos='<div class="nvs">Posizione</div><div class="nvc"><label class="arow nvl"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input class="locin" data-chg="xe" data-f="loc" placeholder="Luogo o videochiamata" value="'+esc(sh.loc||'')+'" autocomplete="off" aria-label="Luogo">'+mapIcon(sh.loc,sh.ll)+'</label><div id="locsug" class="nvsug"></div></div>';
-  var note=isI?'Le modifiche vanno sul Calendario Apple.'+(sh.rid?' È un evento ripetuto: orari, titolo e luogo cambiano solo questa volta'+(sh.calh!==sh.calh0?'; il calendario cambia per tutte le ripetizioni':'')+'.':'')+' Avvisi e note restano quelli del Calendario Apple.':'Le modifiche vanno su Google Calendar.';
+  if(isI)pos=pos.replace(/<\/div>$/,ttRow(sh).replace(/data-chg="sheet"/g,'data-chg="xe"')+'</div>');
+  var note=isI?'Le modifiche vanno sul Calendario Apple.'+(sh.rid?' È un evento ripetuto: orari, titolo, luogo, avvisi e note cambiano solo questa volta'+(sh.calh!==sh.calh0?'; il calendario cambia per tutte le ripetizioni':'')+'.':'')+'':'Le modifiche vanno su Google Calendar.';
   var del=(isI&&sh.rid?'<button type="button" class="arow dang" data-act="ext-delall">'+(sh.askAll?'Conferma: elimina tutta la serie':'Elimina tutta la serie')+'</button>':'')+
     '<button type="button" class="arow dang" data-act="ext-del">'+(isI?(sh.ask?(sh.rid?'Conferma: elimina solo questa volta':'Conferma: elimina dal Calendario Apple'):(sh.rid?'Elimina solo questa volta':'Elimina evento')):(sh.ask?'Conferma: elimina da Google Calendar':'Elimina evento'))+'</button>';
   return '<div class="sheet-bg" data-act="sheet-bg"><div class="sheet nv" role="dialog" aria-label="'+(isI?'Evento Calendario Apple':'Evento Google')+'">'+
     '<div class="nvh"><button type="button" class="nvb" data-act="sheet-close" aria-label="Chiudi">'+X+'</button><div class="nvhx"><b>Evento</b><span>'+(isI?'Calendario Apple':'Google Calendar')+'</span></div><button type="button" class="nvb ok" data-act="ext-save" aria-label="Salva">'+OK+'</button></div>'+
     '<div class="nvt" style="--bar:'+esc(col)+'"><i class="nvbar"></i><textarea class="bst" rows="1" data-chg="xe" data-f="title" placeholder="Titolo" aria-label="Titolo" autocomplete="off">'+esc(sh.title)+'</textarea></div>'+
-    when+pos+
+    top+when+pos+
+    (isI?'':'<div class="nvs">Invitati</div><div class="nvc">'+('<label class="arow nvl">'+IC_PEOPLE+'<input class="locin" type="text" inputmode="email" data-chg="xe" data-f="inv" placeholder="Invitati (email, separate da virgola)" value="'+esc(sh.inv||'')+'" autocomplete="off" autocapitalize="off" aria-label="Invitati"></label>')+'</div>')+
+    '<div class="nvs">Dettagli</div><div class="nvc"><textarea class="nvn" data-chg="xe" data-f="note" rows="3" placeholder="Note" aria-label="Note">'+esc(sh.note||'')+'</textarea>'+(isI?urlRow(sh).replace('data-chg="sheet"','data-chg="xe"'):'')+'</div>'+
     '<div class="sub" style="padding:0 10px">'+note+'</div>'+
     (sh.err?'<div class="note err" style="margin:0">'+esc(sh.err)+'</div>':'')+
     '<div class="nvc">'+del+'</div></div></div>'}
@@ -3335,6 +3341,7 @@ function uCalRowBlk(sh,ar){
     '<option value="__new">+ Nuovo calendario…</option>';
   return '<label class="arow"><span class="an">Calendario</span><span class="av">'+uDot(col)+'<span class="avt">'+esc(lab)+'</span><span class="svb">'+svc+'</span></span>'+UCHV+'<select data-chg="sheet" data-f="icc" aria-label="Calendario">'+o+'</select></label>'}
 /* etichette Time Box (area, priorità) agganciate agli eventi esterni; si salvano su Drive con il resto */
+function xReadDom(sh){['note','url','inv'].forEach(function(f){var el=document.querySelector('#sheet [data-chg=xe][data-f='+f+']');if(el)sh[f]=el.value})}
 function xKey(sh){return sh.src==='ic'?'ic:'+(sh.href||''):'gc:'+(sh.eid||'')}
 function xTagOf(o){var k=o.src==='ic'?'ic:'+(o.href||''):'gc:'+(o.eid||'');return (st.xtag||{})[k]||null}
 function xTagRows(sh){
@@ -3390,7 +3397,7 @@ async function newCalCreate(){
     render();toast('Calendario «'+name+'» creato su '+(sh.svc==='ic'?'iCloud':'Google'))
   }catch(e){sh.busy=0;sh.err=sh.svc==='ic'?(/Percorso non trovato/.test((e&&e.message)||'')?'Per creare calendari iCloud va aggiornato il servizio su Cloudflare (Worker del 3 dic).':icErr(e)):((e&&e.message)||'errore');render()}}
 function icSheetOf(xe){var ik=null;Object.keys(ic.by).some(function(k){return (ic.by[k]||[]).indexOf(xe)>=0&&(ik=k)});var ch=xe.calh||xe.href.replace(/[^\/]+$/,'');
-  var xt=xTagOf({src:'ic',href:xe.href})||{};return {mode:'ext',src:'ic',id:xe.id,date:ik||st.date,from:ik||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,loc:xe.loc||'',href:xe.href,etag:xe.etag||'',rid:xe.rid||'',calh:ch,calh0:ch,xar:xt.a||'',xpr:xt.p||'',err:''}}
+  var xt=xTagOf({src:'ic',href:xe.href})||{};return {mode:'ext',src:'ic',id:xe.id,date:ik||st.date,from:ik||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,loc:xe.loc||'',href:xe.href,etag:xe.etag||'',rid:xe.rid||'',calh:ch,calh0:ch,xar:xt.a||'',xpr:xt.p||'',err:'',al:Array.isArray(xe.al)?xe.al.slice():[],alDef:!Array.isArray(xe.al),note:xe.nt||'',url:xe.url||'',tt:String(xe.tt||0),ttMan:1,x0:{al:JSON.stringify(Array.isArray(xe.al)?xe.al:[]),note:xe.nt||'',url:xe.url||'',tt:String(xe.tt||0)}}}
 function icISO(date,k){return new Date(date+'T'+calHM(k)).toISOString()}
 /* spostamento o ridimensionamento di un evento iCloud dalla vista Giorno: subito a schermo, poi sul Calendario Apple */
 async function icQuick(xe,ns,nn){
@@ -3423,8 +3430,10 @@ async function icSaveSheet(){
   if(sh.busy)return;sh.busy=1;
   try{toast('Salvo sul Calendario Apple\u2026');
     var a=new Date(sh.date+'T'+calHM(sh.s)),b=new Date(sh.date+'T'+calHM(sh.s+sh.n));
-    var r=await icCall('POST','/icloud/edit',{href:sh.href,etag:sh.etag||null,recurrenceId:sh.rid||null,title:t,location:sh.loc||'',start:a.toISOString(),end:b.toISOString()});
-    icMoveLocal(sh,function(xe){xe.title=t;xe.loc=sh.loc||'';xe.s=sh.s;xe.n=sh.n;if(r&&r.etag)xe.etag=r.etag});
+    xReadDom(sh);var xb={href:sh.href,etag:sh.etag||null,recurrenceId:sh.rid||null,title:t,location:sh.loc||'',start:a.toISOString(),end:b.toISOString()},x0=sh.x0||{};
+    if(JSON.stringify(sh.al||[])!==x0.al)xb.alarms=sh.al||[];if((sh.note||'')!==x0.note)xb.notes=sh.note||'';if((sh.url||'')!==x0.url)xb.url=sh.url||'';if(String(+sh.tt||0)!==x0.tt)xb.travel=+sh.tt||0;
+    var r=await icCall('POST','/icloud/edit',xb);
+    icMoveLocal(sh,function(xe){xe.title=t;xe.loc=sh.loc||'';xe.s=sh.s;xe.n=sh.n;if(r&&r.etag)xe.etag=r.etag;if('alarms' in xb)xe.al=xb.alarms;if('notes' in xb)xe.nt=xb.notes;if('url' in xb)xe.url=xb.url;if('travel' in xb)xe.tt=xb.travel});
     sh.from=sh.date;if(r&&r.etag)sh.etag=r.etag;if(r&&r.href)sh.href=r.href;
     if(sh.calh&&sh.calh0&&sh.calh!==sh.calh0){
       try{var mv=await icCall('POST','/icloud/move',{href:(r&&r.href)||sh.href,etag:(r&&r.etag)||null,to:sh.calh});
@@ -3454,11 +3463,15 @@ async function extSaveSheet(){
   if(sh.s+sh.n>NSLOT){sh.err='L\'evento supera la fine della giornata.';rSoft();return}
   try{toast('Salvo su Google Calendar\u2026');
     var c0=sh.cid0||sh.cid;
-    await gcFetch('/calendars/'+encodeURIComponent(c0)+'/events/'+encodeURIComponent(sh.eid),{method:'PATCH',headers:CJ,body:JSON.stringify({summary:t,location:(sh.loc||''),start:{dateTime:sh.date+'T'+calHM(sh.s),timeZone:tz},end:{dateTime:sh.date+'T'+calHM(sh.s+sh.n),timeZone:tz}})});
+    xReadDom(sh);var gb={summary:t,location:(sh.loc||''),start:{dateTime:sh.date+'T'+calHM(sh.s),timeZone:tz},end:{dateTime:sh.date+'T'+calHM(sh.s+sh.n),timeZone:tz}},g0=sh.x0||{};
+    if(JSON.stringify(sh.al||[])!==g0.al)gb.reminders={useDefault:false,overrides:(sh.al||[]).slice(0,5).map(function(m){return {method:'popup',minutes:m}})};
+    if((sh.note||'')!==g0.note)gb.description=sh.note||'';
+    if((sh.inv||'')!==g0.inv)gb.attendees=(sh.inv||'').split(/[,;\s]+/).map(function(x){return x.trim()}).filter(function(x){return /@/.test(x)}).map(function(x){return {email:x}});
+    await gcFetch('/calendars/'+encodeURIComponent(c0)+'/events/'+encodeURIComponent(sh.eid)+(gb.attendees?'?sendUpdates=all':''),{method:'PATCH',headers:CJ,body:JSON.stringify(gb)});
     var moved=sh.cid&&sh.cid!==c0;
     if(moved){await gcFetch('/calendars/'+encodeURIComponent(c0)+'/events/'+encodeURIComponent(sh.eid)+'/move?destination='+encodeURIComponent(sh.cid),{method:'POST'});sh.cid0=sh.cid}
     var nc=(ex.cals||[]).filter(function(c){return c.id===sh.cid})[0];
-    var xe=extFind(sh.id);if(xe){var old=ex.by[sh.from]||[];ex.by[sh.from]=old.filter(function(x){return x!==xe});xe.title=t;xe.loc=sh.loc||'';xe.s=sh.s;xe.n=sh.n;if(moved){xe.cid=sh.cid;if(nc)xe.cal=nc.name}(ex.by[sh.date]=ex.by[sh.date]||[]).push(xe);ex.by[sh.date].sort(function(a,b){return a.s-b.s});extSave()}
+    var xe=extFind(sh.id);if(xe){var old=ex.by[sh.from]||[];ex.by[sh.from]=old.filter(function(x){return x!==xe});xe.title=t;xe.loc=sh.loc||'';xe.s=sh.s;xe.n=sh.n;if(gb.reminders)xe.al=sh.al.slice();if('description' in gb)xe.nt=gb.description;if(gb.attendees)xe.inv=sh.inv||'';if(moved){xe.cid=sh.cid;if(nc)xe.cal=nc.name}(ex.by[sh.date]=ex.by[sh.date]||[]).push(xe);ex.by[sh.date].sort(function(a,b){return a.s-b.s});extSave()}
     ui.sheet=null;render();toast(moved?'Spostato nel calendario '+(nc?nc.name:'')+' di Google':'Aggiornato su Google Calendar');setTimeout(impRun,300)
   }catch(e){sh.err=(e&&e.code==='auth'?'Serve il permesso di modifica: tocca di nuovo Salva e concedilo.':(e&&e.message)||'errore');if(e&&e.code==='auth')gcDrop();rSoft()}}
 async function extDelSheet(){
@@ -4824,7 +4837,7 @@ document.addEventListener('click',function(e){
     case 'blk-new':if(Date.now()-(window._lpSup||0)<900)break;ui.hmenu=0;var nk=placeSlots(day(st.date),1,curSlot());ui.sheet={mode:'new',date:st.date,s:nk<0?DS:nk,n:1,kind:'flex',title:'',area:'P',pr:'B',src:'',rep:'',rend:'n',rdate:'',rcount:10,err:''};break;
     case 'nv-seg':if(ui.sheet){ui.sheet.pm=t.getAttribute('data-v')==='p';ui.sheet.err=''}break;
     case 'nv-pdue-clear':if(ui.sheet)ui.sheet.pdue='';break;
-    case 'loc-pick':if(ui.sheet&&ui.locSug){var lpi=+t.getAttribute('data-i'),lp=ui.locSug[lpi];if(lp){ui.sheet.loc=lp;ui.sheet.ll=(ui.locLL&&ui.locLL[lpi])||''}ui.locSug=[];ui.locLL=[];setTimeout(ttAutoRun,0)}break;
+    case 'loc-pick':if(ui.sheet&&ui.locSug){var lpi=+t.getAttribute('data-i'),lp=ui.locSug[lpi];if(lp){ui.sheet.loc=lp;ui.sheet.ll=(ui.locLL&&ui.locLL[lpi])||'';ui.sheet.llq=lp;if(ui.sheet.mode==='ext')ui.sheet.ttMan=0}ui.locSug=[];ui.locLL=[];setTimeout(ttAutoRun,0)}break;
     case 'al-add':if(ui.sheet){var ad=alCur(ui.sheet),pf=[0,10,30,60,1440,5,15,120],nx=pf.filter(function(m){return ad.indexOf(m)<0})[0];if(nx!==undefined){ad.push(nx);ui.sheet.al=ad.sort(function(x,y){return x-y})}}break;
     case 'search-open':ui.hmenu=0;ui.sheet={mode:'search',q:''};break;
     case 'search-go':var sd=t.getAttribute('data-d'),sid=t.getAttribute('data-id'),sk=t.getAttribute('data-k');ui.sheet=null;
@@ -4858,7 +4871,7 @@ document.addEventListener('click',function(e){
     case 'g-login':gdLogin();return;
     case 'view-ext':var xe=extFind(t.getAttribute('data-id'));if(!xe)return;
       if(xe.src==='ic'&&xe.w&&xe.one&&xe.href){var ik=null;Object.keys(ic.by).some(function(k){return (ic.by[k]||[]).indexOf(xe)>=0&&(ik=k)});ui.sheet={mode:'ext',src:'ic',id:xe.id,date:ik||st.date,from:ik||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,loc:xe.loc||'',href:xe.href,etag:xe.etag||'',rid:xe.rid||'',calh:xe.calh||xe.href.replace(/[^\/]+$/,''),calh0:xe.calh||xe.href.replace(/[^\/]+$/,''),err:''};break}
-      if(xe.w&&xe.one&&xe.eid){var xk=null;Object.keys(ex.by).some(function(k){return (ex.by[k]||[]).indexOf(xe)>=0&&(xk=k)});var xt2=xTagOf({src:'gc',eid:xe.eid})||{};ui.sheet={mode:'ext',id:xe.id,date:xk||st.date,from:xk||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,cid:xe.cid,cid0:xe.cid,eid:xe.eid,loc:xe.loc||'',xar:xt2.a||'',xpr:xt2.p||'',err:''};break}
+      if(xe.w&&xe.one&&xe.eid){var xk=null;Object.keys(ex.by).some(function(k){return (ex.by[k]||[]).indexOf(xe)>=0&&(xk=k)});var xt2=xTagOf({src:'gc',eid:xe.eid})||{};ui.sheet={mode:'ext',id:xe.id,date:xk||st.date,from:xk||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,cid:xe.cid,cid0:xe.cid,eid:xe.eid,loc:xe.loc||'',xar:xt2.a||'',xpr:xt2.p||'',err:'',al:Array.isArray(xe.al)?xe.al.slice():[],alDef:!Array.isArray(xe.al),note:xe.nt||'',inv:xe.inv||'',x0:{al:JSON.stringify(Array.isArray(xe.al)?xe.al:[]),note:xe.nt||'',inv:xe.inv||''}};break}
       toast(xe.title+' \u00b7 '+slotLab(xe.s)+'\u2013'+slotLab(xe.s+xe.n)+(xe.cal?' \u00b7 '+xe.cal:'')+(xe.src==='ic'?' (Calendario Apple, sola lettura)':' (Google Calendar, sola lettura)')+(xe.src==='ic'&&xe.w&&!xe.one?' \u00b7 evento su pi\u00f9 giorni: si modifica nel Calendario Apple':''));return;
     case 'ext-save':extSaveSheet();return;
     case 'ext-del':if(ui.sheet&&ui.sheet.mode==='ext'){ui.sheet.askAll=0;if(!ui.sheet.ask){ui.sheet.ask=1;break}extDelSheet();return}break;
@@ -4921,9 +4934,13 @@ document.addEventListener('change',function(e){
   else if(c==='xe'){if(ui.sheet&&ui.sheet.mode==='ext'){var sx2=ui.sheet;sx2.err='';
     if(f==='ucal'){if(v==='__new'){newCalOpen();return}sx2.ucal=v;if(sx2.src==='ic'&&v.indexOf('ic:')===0)sx2.calh=v.slice(3);if(sx2.src!=='ic'&&v.indexOf('gc:')===0)sx2.cid=v.slice(3);render();return}
     if(f==='xar'||f==='xpr'){sx2[f]=v;render();return}
+    if(f==='alsel'){var xac=alCur(sx2),xix=+t.getAttribute('data-i')||0;if(v==='x')xac.splice(xix,1);else if(v==='')xac=[];else xac[xix]=+v;sx2.al=xac.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(x,y){return x-y});sx2.alDef=0;render();return}
+    if(f==='tt'){sx2.tt=v;sx2.ttMan=1;sx2.ttAuto=0;sx2.ttMsg='';render();return}
+    if(f==='note'||f==='url'||f==='inv'){sx2[f]=v;return}
+    if(f==='loc'&&sx2.src==='ic'){sx2.loc=v;if(e.type==='change'){if(v!==sx2.llq)sx2.ll='';sx2.ttMan=0;setTimeout(ttAutoRun,0)}return}
     if(f==='ts'||f==='te'){var tm2=/^(\d+):(\d+)/.exec(v||'');if(tm2){var q2=Math.round(((+tm2[1])*60+(+tm2[2])-S0)/5)/6;if(f==='ts'){var d2=+sx2.n;sx2.s=Math.max(0,Math.min(NSLOT-1/6,q2));sx2.n=d2}else sx2.n=Math.max(1/6,q2-+sx2.s)}var pl2=t.closest&&t.closest('.nvp'),ps2=pl2&&pl2.querySelector('span');if(ps2)ps2.textContent=v;if(f==='ts')render();return}
     sx2[f]=(f==='s'||f==='n')?+v:v;if(f==='date'){render();return}if(f==='title'||f==='loc'||f==='s'||f==='n')return}}
-  else if(c==='sheet'){if(!ui.sheet)return;if(f==='icc'&&v==='__new'){newCalOpen();return}if(f==='alsel'){var ac=alCur(ui.sheet),ix=+t.getAttribute('data-i')||0;if(v==='x')ac.splice(ix,1);else if(v==='')ac=[];else ac[ix]=+v;ui.sheet.al=ac.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(x,y){return x-y});render();return}ui.sheet[f]=v;if(f==='ts'||f==='te'){var tm=/^(\d+):(\d+)/.exec(v||'');if(tm){var q=Math.round(((+tm[1])*60+(+tm[2])-S0)/5)/6,sx=ui.sheet;if(f==='ts'){sx.s=Math.max(0,Math.min(NSLOT-1/6,q))}else sx.n=Math.max(1/6,q-+sx.s)}var pl=t.closest&&t.closest('.nvp'),ps=pl&&pl.querySelector('span');if(ps)ps.textContent=v;return}if(f==='e')ui.sheet.n=Math.max(1,+v-+ui.sheet.s);ui.sheet.err='';if(f==='src'){ui.sheet.frog=undefined;ui.sheet.tedit=false}if(f==='title')ui.sheet.tedit=true;if(f==='rep'||f==='rfq')repInit(ui.sheet);if(f==='loc'&&e.type==='change')setTimeout(ttAutoRun,0);if(f==='tt'){ui.sheet.ttMan=1;ui.sheet.ttAuto=0;ui.sheet.ttMsg=''}if(f==='who'||f==='title'||f==='note'||f==='loc'||f==='inv'||f==='url'||(f==='rcount'&&t.tagName!=='SELECT')||f==='name'||f==='riv'||f==='res')return;if(t.type==='date'&&t.closest&&t.closest('.nvp')){var dp=t.closest('.nvp'),dsp=dp.querySelector('span');if(dsp)dsp.textContent=v?nvDate(v):'Nessuna';return}if(t.type==='date'){lastDateTs=Date.now();setTimeout(render,350);return}}
+  else if(c==='sheet'){if(!ui.sheet)return;if(f==='icc'&&v==='__new'){newCalOpen();return}if(f==='alsel'){var ac=alCur(ui.sheet),ix=+t.getAttribute('data-i')||0;if(v==='x')ac.splice(ix,1);else if(v==='')ac=[];else ac[ix]=+v;ui.sheet.al=ac.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(x,y){return x-y});render();return}ui.sheet[f]=v;if(f==='ts'||f==='te'){var tm=/^(\d+):(\d+)/.exec(v||'');if(tm){var q=Math.round(((+tm[1])*60+(+tm[2])-S0)/5)/6,sx=ui.sheet;if(f==='ts'){sx.s=Math.max(0,Math.min(NSLOT-1/6,q))}else sx.n=Math.max(1/6,q-+sx.s)}var pl=t.closest&&t.closest('.nvp'),ps=pl&&pl.querySelector('span');if(ps)ps.textContent=v;return}if(f==='e')ui.sheet.n=Math.max(1,+v-+ui.sheet.s);ui.sheet.err='';if(f==='src'){ui.sheet.frog=undefined;ui.sheet.tedit=false}if(f==='title')ui.sheet.tedit=true;if(f==='rep'||f==='rfq')repInit(ui.sheet);if(f==='loc'&&e.type==='change'){if(v!==ui.sheet.llq)ui.sheet.ll='';setTimeout(ttAutoRun,0)}if(f==='tt'){ui.sheet.ttMan=1;ui.sheet.ttAuto=0;ui.sheet.ttMsg=''}if(f==='who'||f==='title'||f==='note'||f==='loc'||f==='inv'||f==='url'||(f==='rcount'&&t.tagName!=='SELECT')||f==='name'||f==='riv'||f==='res')return;if(t.type==='date'&&t.closest&&t.closest('.nvp')){var dp=t.closest('.nvp'),dsp=dp.querySelector('span');if(dsp)dsp.textContent=v?nvDate(v):'Nessuna';return}if(t.type==='date'){lastDateTs=Date.now();setTimeout(render,350);return}}
   else if(c==='deleg'){var dx=d.deleg.filter(function(x){return x.id===id})[0];if(dx)dx[f]=v}
   else if(c==='rana'){d.rana[f]=v;if(ui.sheet&&ui.sheet.mode==='rana'&&f!=='goal'){save();return}}
   else if(c==='goal'){var lv=t.getAttribute('data-lv'),ar=t.getAttribute('data-a'),per=gKey(lv,lv==='O'?thuOf(st.date):st.date);
@@ -5183,14 +5200,15 @@ function ttAutoRun(){
   navigator.geolocation.getCurrentPosition(function(pos){
     var la=pos.coords.latitude,lo=pos.coords.longitude,gk='';try{gk=localStorage.getItem('timebox-gkey')||''}catch(x){}
     if(gk){
-      var dep=new Date(sh.date+'T'+calHM(+sh.s).slice(0,8)),body={origin:{location:{latLng:{latitude:la,longitude:lo}}},destination:{address:q},travelMode:'DRIVE',routingPreference:'TRAFFIC_AWARE',languageCode:'it'};
+      var dep=new Date(sh.date+'T'+calHM(+sh.s).slice(0,8)),llg=/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/.exec(sh.ll||''),body={origin:{location:{latLng:{latitude:la,longitude:lo}}},destination:llg?{location:{latLng:{latitude:+llg[1],longitude:+llg[2]}}}:{address:q},travelMode:'DRIVE',routingPreference:'TRAFFIC_AWARE',languageCode:'it'};
       if(dep>new Date(Date.now()+60000)&&dep<new Date(Date.now()+90*864e5))body.departureTime=new Date(dep.getTime()-(+sh.tt||30)*60000).toISOString();
       fetch('https://routes.googleapis.com/directions/v2:computeRoutes',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':gk,'X-Goog-FieldMask':'routes.duration'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){
         if(j.error)throw j.error;var rt=j.routes&&j.routes[0];if(!rt||!rt.duration)throw 0;
         if(my!==window.__tts||ui.sheet!==sh)return;
         var mn=Math.max(5,Math.ceil(parseInt(rt.duration,10)/60/5)*5);sh.tt=String(mn);sh.ttAuto=1;sh.ttBusy=0;sh.ttMsg='';render()}).catch(function(e){fail(e&&e.status==='PERMISSION_DENIED'?'Google: abilita «Routes API» per questa chiave.':'Non riesco a calcolare il percorso con Google.')});
       return}
-    fetch('https://photon.komoot.io/api/?limit=1&lat='+la+'&lon='+lo+'&q='+encodeURIComponent(q.replace(/\s*\d+\s*[a-zA-Z]?$/,''))).then(function(r){return r.json()}).then(function(j){
+    var llm=/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/.exec(sh.ll||'');
+    (llm?Promise.resolve({features:[{geometry:{coordinates:[+llm[2],+llm[1]]}}]}):fetch('https://photon.komoot.io/api/?limit=1&lang=it&q='+encodeURIComponent(q)).then(function(r){return r.json()})).then(function(j){
       var f=(j.features||[])[0];if(!f)throw 0;var c=f.geometry.coordinates;
       return fetch('https://router.project-osrm.org/route/v1/driving/'+lo+','+la+';'+c[0]+','+c[1]+'?overview=false')}).then(function(r){return r.json()}).then(function(j){
       var rt=j&&j.routes&&j.routes[0];if(!rt)throw 0;
@@ -5773,7 +5791,7 @@ async function impRun(){
           if(e.status!=='cancelled'&&e.start&&e.start.date&&e.end&&e.end.date){adx.push({id:'g'+e.id,title:e.summary||'Senza titolo',from:e.start.date,to:addDays(e.end.date,-1),cal:cal.name});n++;return}
           if(e.status==='cancelled'||e.transparency==='transparent')return;
           var me=(e.attendees||[]).filter(function(x){return x.self})[0];if(me&&me.responseStatus==='declined')return;
-          extSlots(e).forEach(function(u){(by[u.k]=by[u.k]||[]).push({id:'x'+e.id+'_'+u.k,s:u.s,n:u.n,title:e.summary||'Senza titolo',loc:e.location||'',cal:cal.name,kind:'ext',eid:e.id,cid:cal.id,w:(cal.acc==='owner'||cal.acc==='writer')?1:0,one:extSlots(e).length===1?1:0});n++})});
+          extSlots(e).forEach(function(u){(by[u.k]=by[u.k]||[]).push({id:'x'+e.id+'_'+u.k,s:u.s,n:u.n,title:e.summary||'Senza titolo',loc:e.location||'',cal:cal.name,kind:'ext',eid:e.id,cid:cal.id,w:(cal.acc==='owner'||cal.acc==='writer')?1:0,one:extSlots(e).length===1?1:0,nt:e.description||'',al:e.reminders&&!e.reminders.useDefault?(e.reminders.overrides||[]).map(function(o){return o.minutes}):null,inv:(e.attendees||[]).filter(function(a){return !a.self&&!a.resource}).map(function(a){return a.email}).join(', ')});n++})});
         pt=j.nextPageToken||''}while(pt)}
     Object.keys(by).forEach(function(k){by[k].sort(function(a,b){return a.s-b.s})});
     ex.by=by;ex.ad=adx;ex.at=Date.now();ex.msg=n+(n===1?' evento':' eventi');extSave()
@@ -5836,7 +5854,7 @@ async function icImport(){
       if(!e.allDay&&e.start&&e.end)icAllDay(e);
       if(e.allDay){ad.push({id:id,title:e.title||'Senza titolo',from:e.startDate,to:addDays(e.endDate,-1),cal:nm,src:'ic'});n++;return}
       var sl=extSlots({start:{dateTime:e.start},end:{dateTime:e.end}});
-      sl.forEach(function(u){(by[u.k]=by[u.k]||[]).push({id:id+'_'+u.k,s:u.s,n:u.n,title:e.title||'Senza titolo',loc:e.location||'',cal:nm,kind:'ext',w:icRo(e.calendar)?0:1,one:sl.length===1?1:0,src:'ic',href:e.href||'',etag:e.etag||'',rid:e.recurrenceId||'',calh:e.calendar||''})});
+      sl.forEach(function(u){(by[u.k]=by[u.k]||[]).push({id:id+'_'+u.k,s:u.s,n:u.n,title:e.title||'Senza titolo',loc:e.location||'',cal:nm,kind:'ext',w:icRo(e.calendar)?0:1,one:sl.length===1?1:0,src:'ic',href:e.href||'',etag:e.etag||'',rid:e.recurrenceId||'',calh:e.calendar||'',nt:e.notes||'',url:e.url||'',al:Array.isArray(e.alarms)?e.alarms:null,tt:e.travel||0})});
       if(sl.length)n++});
     Object.keys(by).forEach(function(k){by[k].sort(function(a,b){return a.s-b.s})});
     ic.by=by;ic.ad=ad;ic.at=Date.now();
