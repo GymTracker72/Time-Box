@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-06-0216">
+<meta name="tb-build" content="2026-12-06-1912">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -1591,6 +1591,13 @@ body.m-plan #sched{margin-top:14px}
 @keyframes halfUp{from{transform:translateY(40%)}to{transform:none}}
 
 body.m-plan #phead .pdl{cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* Svuota la mente: microfono a campo vuoto, + quando scrivi */
+.vbtn .i-plus{display:none}.vbtn:not(.mic):not(.rec) .i-plus{display:block}.vbtn:not(.mic):not(.rec) .i-mic{display:none}
+.vbtn.rec{background:#e5342f!important;color:#fff!important;animation:micPulse 1.2s ease-in-out infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(229,52,47,.45)}50%{box-shadow:0 0 0 10px rgba(229,52,47,0)}}
+input.rec{color:var(--muted);font-style:italic}
+#toast .tun{margin-left:12px;background:none;border:0;color:#ffd60a;font:inherit;font-weight:700;padding:0}
 </style>
 
 <div class="wrap">
@@ -1628,7 +1635,7 @@ body.m-plan #phead .pdl{cursor:pointer;-webkit-tap-highlight-color:transparent}
         <h2 class="dmph"><button type="button" class="dmpt" data-act="dump-toggle" id="dumptt" aria-expanded="false"><span>Tutte le voci</span><b id="dumpcnt"></b><i aria-hidden="true">›</i></button><button type="button" class="mini" id="selbtn" data-act="sel-on">Seleziona</button></h2>
         <div id="dumpbody" hidden>
         <div class="dtabs" id="dumptabs" role="group" aria-label="Elenco"></div>
-        <form class="ocap2 dform" id="dumpform" autocomplete="off"><input class="input" id="dumpnew" placeholder="Svuota la mente…" aria-label="Svuota la mente, aggiungi qualcosa"><button class="ocapb" type="submit" aria-label="Aggiungi"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v12M3 9h12"/></svg></button></form>
+        <form class="ocap2 dform" id="dumpform" autocomplete="off"><input class="input" id="dumpnew" placeholder="Svuota la mente…" aria-label="Svuota la mente, aggiungi qualcosa" enterkeyhint="done"><button class="ocapb vbtn mic" type="button" aria-label="Detta"><svg class="i-mic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><svg class="i-plus" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v12M3 9h12"/></svg></button></form>
         <div class="scroll"><div style="padding:0 12px">
           
           <div id="dump"></div>
@@ -1775,18 +1782,19 @@ function conflicts(d){
   for(var i=0;i<bl.length;i++)for(var j=i+1;j<bl.length;j++)if(overlap(bl[i],bl[j]))out.push([bl[i],bl[j]]);
   return out;
 }
-function layout(bl){
+function layout(bl,minN){
+  var E=function(b){return Math.max(b.n,minN||0)};
   var s=bl.slice().sort(function(a,b){return a.s-b.s||b.n-a.n}),res={},cl=[],end=-1;
   s.forEach(function(b){
     if(cl.length&&b.s>=end-1e-6){fin(cl);cl=[];end=-1}
-    cl.push(b);end=Math.max(end,b.s+b.n);
+    cl.push(b);end=Math.max(end,b.s+E(b));
   });
   if(cl.length)fin(cl);
   function fin(c){
     var cols=[];
     c.forEach(function(b){
       var k=0;while(cols[k]&&cols[k]>b.s+1e-6)k++;
-      cols[k]=b.s+b.n;res[b.id]={c:k};
+      cols[k]=b.s+E(b);res[b.id]={c:k};
     });
     c.forEach(function(b){res[b.id].n=cols.length});
     c.forEach(function(b){
@@ -3194,7 +3202,12 @@ function extHtml(sh){
   var top='<div class="nvc">'+uCalRowExt(sh)+'</div>'+xTagRows(sh);
   var pos='<div class="nvs">Posizione</div><div class="nvc"><label class="arow nvl"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input class="locin" data-chg="xe" data-f="loc" placeholder="Luogo o videochiamata" value="'+esc(sh.loc||'')+'" autocomplete="off" aria-label="Luogo">'+mapIcon(sh.loc,sh.ll)+'</label><div id="locsug" class="nvsug"></div></div>';
   if(isI)pos=pos.replace(/<\/div>$/,ttRow(sh).replace(/data-chg="sheet"/g,'data-chg="xe"')+'</div>');
-  var note=isI?'Le modifiche vanno sul Calendario Apple.'+(sh.rid?' È un evento ripetuto: orari, titolo, luogo, avvisi e note cambiano solo questa volta'+(sh.calh!==sh.calh0?'; il calendario cambia per tutte le ripetizioni':'')+'.':'')+'':'Le modifiche vanno su Google Calendar.';
+  var note=isI?'Le modifiche vanno sul Calendario Apple.'+(sh.rid?' È un evento ripetuto: al salvataggio scegli se cambiare solo questa volta, da qui in poi o tutta la serie'+(sh.calh!==sh.calh0?'; il calendario cambia per tutte le ripetizioni':'')+'.':'')+'':'Le modifiche vanno su Google Calendar.';
+  var scq=sh.askScope?'<div class="arow" style="display:block;line-height:1.35;color:var(--muted)">\u00c8 un evento ripetuto. Dove applico le modifiche?</div>'+
+    '<button type="button" class="arow" data-act="xe-scope" data-v="one" style="color:var(--blue);font-weight:600">Salva solo per questo evento</button>'+
+    '<button type="button" class="arow" data-act="xe-scope" data-v="future" style="color:var(--blue);font-weight:600">Salva per eventi futuri</button>'+
+    '<button type="button" class="arow" data-act="xe-scope" data-v="all" style="color:var(--blue);font-weight:600">Salva per tutta la serie</button>'+
+    '<button type="button" class="arow" data-act="xe-scope" data-v="" >Annulla</button>':'';
   var del=(isI&&sh.rid?'<button type="button" class="arow dang" data-act="ext-delall">'+(sh.askAll?'Conferma: elimina tutta la serie':'Elimina tutta la serie')+'</button>':'')+
     '<button type="button" class="arow dang" data-act="ext-del">'+(isI?(sh.ask?(sh.rid?'Conferma: elimina solo questa volta':'Conferma: elimina dal Calendario Apple'):(sh.rid?'Elimina solo questa volta':'Elimina evento')):(sh.ask?'Conferma: elimina da Google Calendar':'Elimina evento'))+'</button>';
   return '<div class="sheet-bg" data-act="sheet-bg"><div class="sheet nv" role="dialog" aria-label="'+(isI?'Evento Calendario Apple':'Evento Google')+'">'+
@@ -3205,7 +3218,7 @@ function extHtml(sh){
     '<div class="nvs">Dettagli</div><div class="nvc"><textarea class="nvn" data-chg="xe" data-f="note" rows="3" placeholder="Note" aria-label="Note">'+esc(sh.note||'')+'</textarea>'+(isI?urlRow(sh).replace('data-chg="sheet"','data-chg="xe"'):'')+'</div>'+
     '<div class="sub" style="padding:0 10px">'+note+'</div>'+
     (sh.err?'<div class="note err" style="margin:0">'+esc(sh.err)+'</div>':'')+
-    '<div class="nvc">'+del+'</div></div></div>'}
+    (scq?'<div class="nvc" id="scq">'+scq+'</div>':'<div class="nvc">'+del+'</div>')+'</div></div>'}
 /* eventi del Calendario Apple modificati dal Time Box (il Worker cambia solo titolo, luogo e orari; una ripetizione alla volta) */
 function icErr(e){var m=(e&&e.message)||'errore';return /Percorso non trovato/.test(m)?'Per modificare gli eventi del Calendario Apple va aggiornato il servizio iCloud su Cloudflare (Worker del 1 dic 18:55).':m}
 function icCalRow(sh){
@@ -3346,6 +3359,7 @@ function uCalRowBlk(sh,ar){
 /* etichette Time Box (area, priorità) agganciate agli eventi esterni; si salvano su Drive con il resto */
 function xAdPurge(sh){if(sh.src==='ic'){ic.ad=(ic.ad||[]).filter(function(x){return x.id!==sh.id&&!(x.href===sh.href&&(x.rid||'')===(sh.rid||''))});Object.keys(ic.by).forEach(function(k){ic.by[k]=(ic.by[k]||[]).filter(function(x){return !(x.href===sh.href&&(x.rid||'')===(sh.rid||''))})});icSave()}
   else{ex.ad=(ex.ad||[]).filter(function(x){return x.eid!==sh.eid&&x.id!==sh.id});Object.keys(ex.by).forEach(function(k){ex.by[k]=(ex.by[k]||[]).filter(function(x){return x.eid!==sh.eid})});extSave()}}
+function icSeriesPurge(href){Object.keys(ic.by).forEach(function(k){ic.by[k]=(ic.by[k]||[]).filter(function(x){return x.href!==href})});ic.ad=(ic.ad||[]).filter(function(x){return x.href!==href});icSave()}
 function xReadDom(sh){['note','url','inv'].forEach(function(f){var el=document.querySelector('#sheet [data-chg=xe][data-f='+f+']');if(el)sh[f]=el.value})}
 function xKey(sh){return sh.src==='ic'?'ic:'+(sh.href||''):'gc:'+(sh.eid||'')}
 function xTagOf(o){var k=o.src==='ic'?'ic:'+(o.href||''):'gc:'+(o.eid||'');return (st.xtag||{})[k]||null}
@@ -3412,10 +3426,17 @@ function icSheetOf(xe){var ik=null;Object.keys(ic.by).some(function(k){return (i
   var xt=xTagOf({src:'ic',href:xe.href})||{};return {mode:'ext',src:'ic',id:xe.id,date:ik||st.date,from:ik||st.date,title:xe.title,s:xe.s,n:xe.n,cal:xe.cal,loc:xe.loc||'',href:xe.href,etag:xe.etag||'',rid:xe.rid||'',calh:ch,calh0:ch,xar:xt.a||'',xpr:xt.p||'',err:'',al:Array.isArray(xe.al)?xe.al.slice():[],alDef:!Array.isArray(xe.al),note:xe.nt||'',url:xe.url||'',tt:String(xe.tt||0),ttMan:1,x0:{al:JSON.stringify(Array.isArray(xe.al)?xe.al:[]),note:xe.nt||'',url:xe.url||'',tt:String(xe.tt||0)}}}
 function icISO(date,k){return new Date(date+'T'+calHM(k)).toISOString()}
 /* spostamento o ridimensionamento di un evento iCloud dalla vista Giorno: subito a schermo, poi sul Calendario Apple */
-async function icQuick(xe,ns,nn){
-  var os=xe.s,on=xe.n,date=st.date;xe.s=ns;xe.n=nn;icSave();render();
-  try{var r=await icCall('POST','/icloud/edit',{href:xe.href,etag:xe.etag||null,recurrenceId:xe.rid||null,title:xe.title,location:xe.loc||'',start:icISO(date,ns),end:icISO(date,ns+nn)});
-    if(r&&r.etag)xe.etag=r.etag;icSave();toast('\u00ab'+xe.title+'\u00bb '+slotLab(ns)+'\u2013'+slotLab(ns+nn)+' sul Calendario Apple'+(xe.rid?' (solo questa volta)':''));setTimeout(icImport,800)}
+async function icQuick(xe,ns,nn,scope){
+  var os=xe.s,on=xe.n,date=st.date;
+  if(xe.rid&&!scope){if(ui.sheet&&ui.sheet.mode==='scopeq'){os=ui.sheet.os;on=ui.sheet.on}xe.s=ns;xe.n=nn;icSave();ui.sheet={mode:'scopeq',id:xe.id,title:xe.title,os:os,on:on,ns:ns,nn:nn};render();return}
+  if(ui.sheet&&ui.sheet.mode==='scopeq')ui.sheet=null;
+  if(scope){os=xe.s===ns&&xe.n===nn?os:xe.s}
+  xe.s=ns;xe.n=nn;icSave();render();
+  try{var qb={href:xe.href,etag:xe.etag||null,recurrenceId:xe.rid||null,title:xe.title,location:xe.loc||'',start:icISO(date,ns),end:icISO(date,ns+nn)};if(scope)qb.scope=scope;
+    var r=await icCall('POST','/icloud/edit',qb);
+    if(r&&r.etag)xe.etag=r.etag;icSave();
+    if(scope&&scope!=='one'){icSeriesPurge(xe.href);render()}
+    toast('\u00ab'+xe.title+'\u00bb '+slotLab(ns)+'\u2013'+slotLab(ns+nn)+' sul Calendario Apple'+(scope==='all'?' (tutta la serie)':scope==='future'?' (da qui in poi)':xe.rid?' (solo questa volta)':''));setTimeout(icImport,scope&&scope!=='one'?300:800)}
   catch(e){xe.s=os;xe.n=on;icSave();render();toast(/Percorso non trovato/.test((e&&e.message)||'')?'Per spostare gli eventi Apple va aggiornato il servizio iCloud su Cloudflare (Worker del 1 dic 19:58).':'Non salvato sul Calendario Apple: '+icErr(e))}}
 async function icAct(a,xe){
   if(a==='copy'||a==='cut')clipFrom({title:xe.title,area:'',n:xe.n,kind:'fixed',s:xe.s});
@@ -3439,14 +3460,17 @@ async function icSaveSheet(){
   var sh=ui.sheet,t=(sh.title||'').trim();
   if(!t){sh.err='Scrivi un titolo.';rSoft();return}
   if(!sh.allDay&&sh.s+sh.n>NSLOT){sh.err='L\'evento supera la fine della giornata.';rSoft();return}
+  if(sh.rid&&!sh.scope){xReadDom(sh);sh.askScope=1;render();return}
   if(sh.busy)return;sh.busy=1;
   try{toast('Salvo sul Calendario Apple\u2026');
     var a=new Date(sh.date+'T'+calHM(sh.s)),b=new Date(sh.date+'T'+calHM(sh.s+sh.n));
     xReadDom(sh);var xb={href:sh.href,etag:sh.etag||null,recurrenceId:sh.rid||null,title:t,location:sh.loc||''},x0=sh.x0||{};
     if(sh.allDay){xb.allDay=true;xb.startDate=sh.adFrom;xb.endDate=addDays(sh.adTo,1)}else{xb.start=a.toISOString();xb.end=b.toISOString()}
+    if(sh.rid&&sh.scope)xb.scope=sh.scope;
     if(JSON.stringify(sh.al||[])!==x0.al)xb.alarms=sh.al||[];if((sh.note||'')!==x0.note)xb.notes=sh.note||'';if((sh.url||'')!==x0.url)xb.url=sh.url||'';if(String(+sh.tt||0)!==x0.tt)xb.travel=+sh.tt||0;
     var r=await icCall('POST','/icloud/edit',xb);
-    if(sh.allDay||sh.wasAD){if(sh.calh&&sh.calh0&&sh.calh!==sh.calh0){await icCall('POST','/icloud/move',{href:(r&&r.href)||sh.href,etag:(r&&r.etag)||null,to:sh.calh})}xAdPurge(sh);ui.sheet=null;render();toast('Aggiornato sul Calendario Apple');setTimeout(icImport,500);return}
+    if(xb.scope&&xb.scope!=='one'){icSeriesPurge(sh.href);if(r&&r.newHref)icSeriesPurge(r.newHref)}
+    if(sh.allDay||sh.wasAD||(xb.scope&&xb.scope!=='one')){if(sh.calh&&sh.calh0&&sh.calh!==sh.calh0){await icCall('POST','/icloud/move',{href:(r&&r.href)||sh.href,etag:(r&&r.etag)||null,to:sh.calh})}xAdPurge(sh);ui.sheet=null;render();toast(xb.scope==='all'?'Aggiornata tutta la serie sul Calendario Apple':xb.scope==='future'?'Aggiornati questo e gli eventi successivi':'Aggiornato sul Calendario Apple');setTimeout(icImport,500);return}
     icMoveLocal(sh,function(xe){xe.title=t;xe.loc=sh.loc||'';xe.s=sh.s;xe.n=sh.n;if(r&&r.etag)xe.etag=r.etag;if('alarms' in xb)xe.al=xb.alarms;if('notes' in xb)xe.nt=xb.notes;if('url' in xb)xe.url=xb.url;if('travel' in xb)xe.tt=xb.travel});
     sh.from=sh.date;if(r&&r.etag)sh.etag=r.etag;if(r&&r.href)sh.href=r.href;
     if(sh.calh&&sh.calh0&&sh.calh!==sh.calh0){
@@ -3519,6 +3543,13 @@ function renderSheet(){
   if(sh&&sh.mode==='filter'){setSheet(filterHtml());return}
   if(sh&&sh.mode==='newcal'){setSheet(newCalHtml(sh));return}
   if(sh&&sh.mode==='editcal'){setSheet(ecHtml(sh));return}
+  if(sh&&sh.mode==='scopeq'){setSheet('<div class="sheet-bg half" data-act="sheet-bg"><div class="sheet nv" role="dialog" aria-label="Evento ripetuto" style="max-height:60%">'+
+    '<div class="nvs" style="margin-top:6px">\u00ab'+esc(sh.title)+'\u00bb \u00e8 un evento ripetuto</div><div class="nvc">'+
+    '<div class="arow" style="display:block;color:var(--muted)">Nuovo orario: '+slotLab(sh.ns)+' \u2013 '+slotLab(sh.ns+sh.nn)+'</div>'+
+    '<button type="button" class="arow" data-act="sq" data-v="one" style="color:var(--blue);font-weight:600">Salva solo per questo evento</button>'+
+    '<button type="button" class="arow" data-act="sq" data-v="future" style="color:var(--blue);font-weight:600">Salva per eventi futuri</button>'+
+    '<button type="button" class="arow" data-act="sq" data-v="all" style="color:var(--blue);font-weight:600">Salva per tutta la serie</button></div>'+
+    '<div class="nvc"><button type="button" class="arow" data-act="sq" data-v="" style="font-weight:600">Annulla</button></div></div></div>');return}
   if(sh&&sh.mode==='stats'){setSheet(statsHtml());return}
   if(sh&&sh.mode==='vs'){setSheet(vsHtml(sh));return}
   if(sh&&sh.mode==='search'){setSheet(searchHtml(sh));var sq=document.getElementById('sq');if(sq&&!sh.f){sh.f=1;setTimeout(function(){try{sq.focus()}catch(x){}},120)}return}
@@ -4152,7 +4183,7 @@ function renderOggi(d){
     return '<button class="q3r q3e '+a+'" data-act="top-open" data-a="'+a+'" aria-label="Scegli la Top '+AREAS[a]+'">'+ringSvg('',a)+'<span class="q3t">Scegli la Top</span><span class="q3a">'+AREAS[a]+'</span></button>';
   }).join('')+'</section>';
   /* Svuota la mente: subito sotto le Top */
-  h+='<form id="oggiform" class="ocap2" autocomplete="off"><input class="input" id="ogginew" placeholder="Svuota la mente…" aria-label="Svuota la mente: nuova voce" enterkeyhint="done"><button type="submit" class="ocapb" aria-label="Aggiungi"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v12M3 9h12"/></svg></button></form>'+capTriHtml()+(function(){var tl=todoList(),np=tl.filter(function(i){return !i.pr}).length,ng=tl.length-np,t=[];if(np)t.push(np+' da pianificare');if(ng)t.push(ng+' da programmare');return '<div class="oalls" style="margin-top:-4px"><button type="button" class="mini oall" data-act="mode" data-m="voci">'+(t.length?t.join(' · '):'Da programmare')+'</button></div>'})();
+  h+='<form id="oggiform" class="ocap2" autocomplete="off"><input class="input'+((VC&&VC.on)==='ogginew'?' rec':'')+'" id="ogginew" placeholder="'+((VC&&VC.on)==='ogginew'?'Ti ascolto\u2026':'Svuota la mente\u2026')+'" aria-label="Svuota la mente: nuova voce" enterkeyhint="done"><button type="button" class="ocapb vbtn'+((VC&&VC.on)==='ogginew'?' rec':' mic')+'" aria-label="'+((VC&&VC.on)==='ogginew'?'Ferma la dettatura':'Detta')+'"><svg class="i-mic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><svg class="i-plus" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v12M3 9h12"/></svg></button></form>'+capTriHtml()+(function(){var tl=todoList(),np=tl.filter(function(i){return !i.pr}).length,ng=tl.length-np,t=[];if(np)t.push(np+' da pianificare');if(ng)t.push(ng+' da programmare');return '<div class="oalls" style="margin-top:-4px"><button type="button" class="mini oall" data-act="mode" data-m="voci">'+(t.length?t.join(' · '):'Da programmare')+'</button></div>'})();
   if(!fi&&topsTot){
     h+='<div class="ocard"><div class="olab" style="display:flex;gap:6px;align-items:center;font:600 15px/1 var(--body);color:var(--muted)">'+FROG+'<span>Rana di oggi</span></div><div class="sub" style="padding-top:4px;font-size:12px">Quale Top è la più difficile? Fai quella per prima.</div><div style="display:flex;flex-direction:column;gap:6px;padding-top:10px">'+
       AK.map(function(a){var v=d.tops[a],i=v&&v!=='empty'?item(v):null;return i?'<button type="button" class="obtn" style="background:var(--bg);text-align:left;padding:0 16px;font-size:15px;display:flex;align-items:center;gap:8px" data-act="frog" data-a="'+a+'"><span class="dot '+a+'" style="width:10px;height:10px"></span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(i.text)+'</span></button>':''}).join('')+'</div></div>';
@@ -4399,17 +4430,17 @@ function renderSched(d){
   var ROWH=rowBase()*zoomF();document.documentElement.style.setProperty('--rh',ROWH+'px');
   var h='';
   for(var i=0;i<NSLOT;i++){h+='<div class="srow'+(i%2===0?' h':'')+'"><span'+(i%2===0?' data-m="'+(S0+30*i)+'"':'')+'>'+(i%2===0?slotLab(i):'')+'</span></div>'}
-  var xb=extOf(d),lay=layout(d.blocks.concat(xb)),cl={};
+  var MINH=46,xb=extOf(d),lay=layout(d.blocks.concat(xb),MINH/ROWH),cl={};
   conflicts(d).forEach(function(p){cl[p[0].id]=1;cl[p[1].id]=1});
   var fi=frogItem(d);
   if(ui.selD!==st.date||!d.blocks.concat(xb).some(function(b){return b.id===ui.selB}))ui.selB='';
   h+='<div class="blks">'+xb.map(function(b){
     var L=lay[b.id];
     var icx=icEditable(b);
-    return '<div class="blk ext'+(icx?' icx':'')+(icx&&ui.selB===b.id?' sel':'')+'" data-s="'+b.s+'" data-n="'+b.n+'" style="--c:'+esc(xCol(b))+';top:'+(b.s*ROWH+1)+'px;height:'+(b.n*ROWH-2)+'px;left:calc('+(L.c*100/L.n)+'% + 2px);width:calc('+(100*(L.span||1)/L.n)+'% - 4px);" data-act="view-ext" data-id="'+esc(b.id)+'" role="button" tabindex="0" aria-label="Evento: '+esc(b.title)+'">'+(icx?'<span class="hd ht" aria-hidden="true"></span><span class="hd hb" aria-hidden="true"></span>':'')+'<div>'+(b.rid?'\u21bb ':'')+esc(b.title)+'</div>'+(b.loc?'<div class="lc"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'+esc(b.loc)+'</div>':'')+(b.n>1?'<div class="sm">'+slotLab(b.s)+'\u2013'+slotLab(b.s+b.n)+(b.cal?' \u00b7 '+esc(b.cal):'')+'</div>':'')+'</div>'}).join('')+d.blocks.map(function(b){
+    return '<div class="blk ext'+(icx?' icx':'')+(icx&&ui.selB===b.id?' sel':'')+'" data-s="'+b.s+'" data-n="'+b.n+'" style="--c:'+esc(xCol(b))+';top:'+(b.s*ROWH+1)+'px;height:'+Math.max(MINH,b.n*ROWH-2)+'px;left:calc('+(L.c*100/L.n)+'% + 2px);width:calc('+(100*(L.span||1)/L.n)+'% - 4px);" data-act="view-ext" data-id="'+esc(b.id)+'" role="button" tabindex="0" aria-label="Evento: '+esc(b.title)+'">'+(icx?'<span class="hd ht" aria-hidden="true"></span><span class="hd hb" aria-hidden="true"></span>':'')+'<div>'+(b.rid?'\u21bb ':'')+esc(b.title)+'</div>'+(b.loc?'<div class="lc"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'+esc(b.loc)+'</div>':'')+(b.n>1?'<div class="sm">'+slotLab(b.s)+'\u2013'+slotLab(b.s+b.n)+(b.cal?' \u00b7 '+esc(b.cal):'')+'</div>':'')+'</div>'}).join('')+d.blocks.map(function(b){
     var L=lay[b.id],it=b.ref&&item(b.ref),isTop=it&&it.status==='top';
     var cls='blk '+(b.kind==='fixed'?'fixed '+(b.area||''):isTop?'top '+(it.area||''):'flex '+((it?it.area:b.area)||''))+(cl[b.id]?' clash':'')+(fi&&b.ref===fi.id?' fg':'')+(ui.selB===b.id?' sel':'');
-    var style='top:'+(b.s*ROWH+1)+'px;height:'+(b.n*ROWH-2)+'px;left:calc('+(L.c*100/L.n)+'% + 2px);width:calc('+(100*(L.span||1)/L.n)+'% - 4px);';
+    var style='top:'+(b.s*ROWH+1)+'px;height:'+Math.max(MINH,b.n*ROWH-2)+'px;left:calc('+(L.c*100/L.n)+'% + 2px);width:calc('+(100*(L.span||1)/L.n)+'% - 4px);';
     var frog=fi&&b.ref===fi.id?'<span class="fr" style="color:#1f2a28">'+FROG+'</span>':'';
     var ttb=b.tt>0?'<div class="blk ttb" aria-hidden="true" style="top:'+((b.s-b.tt/30)*ROWH+1)+'px;height:'+Math.max(10,b.tt/30*ROWH-2)+'px;left:calc('+(L.c*100/L.n)+'% + 2px);width:calc('+(100*(L.span||1)/L.n)+'% - 4px);"><span>'+ttLab(b.tt)+'</span></div>':'';
     return ttb+'<div class="'+cls+'" data-s="'+b.s+'" data-n="'+b.n+'" style="'+style+'" data-act="view-block" data-id="'+b.id+'" role="button" tabindex="0" aria-label="Apri '+esc(b.title)+'">'+cbH(bst(b),'cyc-block',b.id)+frog+'<span class="hd ht" aria-hidden="true"></span><span class="hd hb" aria-hidden="true"></span><div>'+(cl[b.id]?'! ':'')+(b.rid?'↻ ':'')+esc(b.title)+(notesOf(b).length?' ✎':'')+'</div>'+(b.loc?'<div class="lc"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'+esc(b.loc)+'</div>':'')+(b.n>1?'<div class="sm">'+slotLab(b.s)+'–'+slotLab(b.s+b.n)+''+'</div>':'')+'</div>';
@@ -4473,12 +4504,13 @@ function fitBlocks(){
     var sm=el.querySelector('.sm'),lc=el.querySelector('.lc');
     el.style.fontSize='';el.style.paddingLeft='';el.style.paddingRight='';el.style.paddingTop='';el.style.paddingBottom='';el.style.lineHeight='';
     if(sm){sm.style.display='';sm.style.fontSize=''}if(lc)lc.style.display='';
-    el.classList.remove('narrow','vn');el.classList.toggle('one',el.clientHeight<50);
+    el.classList.remove('narrow','vn');el.classList.toggle('one',el.clientHeight<40);
     if(!el.clientWidth)return;
     if(el.clientWidth<210)el.classList.add('narrow');
     if(el.clientWidth<120&&!el.classList.contains('ext')&&!el.classList.contains('one'))el.classList.add('vn');
     function over(){return el.scrollHeight>el.clientHeight+1}
     if(lc&&over())lc.style.display='none';
+    var tt0=el.querySelector(':scope>div:not(.sm):not(.lc)');if(lc&&lc.style.display!=='none'&&el.classList.contains('one')&&tt0&&tt0.scrollWidth>tt0.clientWidth+1)lc.style.display='none';
     if(sm&&over())sm.style.display='none';
   });
 }
@@ -4735,6 +4767,8 @@ document.addEventListener('click',function(e){
       else if(sa.mode==='ad'){
         ui.sheet={mode:'new',delAd:sa.id||'',date:sa.from||st.date,s:placeSlots({blocks:day(sa.from||st.date).blocks},2,DS)>=0?placeSlots({blocks:day(sa.from||st.date).blocks},2,DS):28,n:2,kind:'flex',title:sa.title,tedit:true,area:sa.area||'P',pr:'B',src:'',rep:'',rend:'n',rdate:'',rcount:10,err:'',loc:sa.loc,note:sa.note}}}break;
     case 'xad-open':var xa=adExtAll().filter(function(x){return x.id===id})[0];if(!xa)return;if(!xa.w&&xa.w!==undefined){toast('Questo calendario \u00e8 in sola lettura');return}if(xa.src!=='ic'&&!xa.eid){toast('Aggiorno gli eventi\u2026');impRun();return}if(xa.src==='ic'&&!xa.href){toast('Aggiorno gli eventi\u2026');icImport();return}ui.sheet=xAdSheet(xa);break;
+    case 'xe-scope':if(ui.sheet&&ui.sheet.mode==='ext'){var xsc=ui.sheet;xReadDom(xsc);xsc.askScope=0;var vsc=t.getAttribute('data-v');if(!vsc){render();return}xsc.scope=vsc;render();extSaveSheet()}return;
+    case 'sq':if(ui.sheet&&ui.sheet.mode==='scopeq'){var q=ui.sheet,qx=extFind(q.id),qv=t.getAttribute('data-v');ui.sheet=null;if(!qx){render();return}if(!qv){qx.s=q.os;qx.n=q.on;icSave();render();return}icQuick(qx,q.ns,q.nn,qv)}return;
     case 'xe-adtog':if(ui.sheet&&ui.sheet.mode==='ext'){var xs=ui.sheet;xReadDom(xs);if(xs.allDay){xs.allDay=0;xs.date=xs.adFrom||xs.date;if(xs.wasAD){xs.s=18;xs.n=2}}else{xs.allDay=1;xs.adFrom=xs.date;xs.adTo=xs.date}}break;
     case 'ad-open':var eo=adList().filter(function(x){return x.id===id})[0];if(eo)ui.sheet=openAd(eo);break;
     case 'ad-del':if(ui.sheet&&ui.sheet.mode==='ad'){if(!ui.sheet.ask){ui.sheet.ask=true;break}var tt0=ui.sheet.title;adDel(ui.sheet.id);ui.sheet=null;toast('«'+tt0+'» eliminato')}break;
@@ -4759,7 +4793,7 @@ document.addEventListener('click',function(e){
     case 'q-undo':if(ui.undo){st=JSON.parse(ui.undo);ui.undo=null;document.getElementById('toast').hidden=true;toast('Annullato')}break;
     case 'q-edit':document.getElementById('toast').hidden=true;ui.undo=null;if(i)ui.sheet=openItem(i);break;
     case 'blk-slip':var bsl=d.blocks.filter(function(x){return x.id===id})[0];if(bsl){var se=slipBlock(bsl);if(se)toast(se)}break;
-    case 'sheet-bg':if(e.target===t&&Date.now()-lastDateTs>900)ui.sheet=null;break;
+    case 'sheet-bg':if(e.target===t&&Date.now()-lastDateTs>900){if(ui.sheet&&ui.sheet.mode==='scopeq'){var qx0=extFind(ui.sheet.id);if(qx0){qx0.s=ui.sheet.os;qx0.n=ui.sheet.on;icSave()}}ui.sheet=null}break;
     case 'p-top':try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){window.scrollTo(0,0)}return;
     case 'sheet-close':ui.sheet=null;break;
     case 'nc-open':newCalOpen();return;
@@ -5015,6 +5049,50 @@ document.addEventListener('submit',function(e){
   if(e.target.id==='progform'){var p=document.getElementById('prognew'),tx2=p.value.trim();if(!tx2)return;var ar=document.getElementById('progarea').value,id=uid();
     st.dump.push({id:id,text:tx2,area:ar,pr:nextPr('B'),due:'',status:'prog',st:'',slips:0,c:Date.now()});day().prog.push(id);render()}
 });
+
+
+/* ---- Svuota la mente a voce (Oggi e Svuota la mente): microfono a campo vuoto, + quando scrivi.
+   La dettatura si salva da sola alla fine, divisa in più voci ("e poi", ", poi", "a capo", pause), con Annulla. ---- */
+var VC={on:'',fin:'',base:'',rec:null,quiet:0};
+(function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,IDS={ogginew:1,dumpnew:1};
+  function btnOf(inp){return inp&&inp.form&&inp.form.querySelector('.vbtn')}
+  function sync(inp){var b=btnOf(inp);if(!b||VC.on===inp.id)return;var has=!!inp.value.trim();b.classList.toggle('mic',!has);b.classList.remove('rec');b.type=has?'submit':'button';b.setAttribute('aria-label',has?'Aggiungi':'Detta')}
+  document.addEventListener('input',function(e){if(IDS[e.target.id])sync(e.target)});
+  /* il testo scritto non si perde: se esci dal campo, viene salvato */
+  document.addEventListener('focusout',function(e){var inp=e.target;if(!IDS[inp.id]||VC.on)return;
+    setTimeout(function(){var el=document.getElementById(inp.id);if(!el||VC.on||document.activeElement===el||!el.value.trim())return;
+      if(el.form)el.form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));var el2=document.getElementById(inp.id);if(el2)sync(el2)},180)});
+  document.addEventListener('submit',function(e){var i=e.target&&e.target.querySelector&&e.target.querySelector('#ogginew,#dumpnew');if(i)setTimeout(function(){var el=document.getElementById(i.id);if(el)sync(el)},0)});
+  function split(t){
+    return t.replace(/\s+/g,' ').split(/\s*(?:[.;\n]+|,\s*poi\b|\be poi\b|\ba capo\b|\bnuova voce\b)[,.]?\s*/i)
+      .map(function(x){x=x.trim().replace(/^[,.\s]+|[,.\s]+$/g,'');return x?x.charAt(0).toUpperCase()+x.slice(1):''}).filter(Boolean)}
+  function toastUndo(msg,fn){var e=document.getElementById('toast');e.className='';e.textContent=msg;var b=document.createElement('button');b.type='button';b.className='tun';b.textContent='Annulla';b.addEventListener('click',function(ev){ev.stopPropagation();e.hidden=true;fn()});e.appendChild(b);e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true},6000)}
+  function ui2(id,on){var el=document.getElementById(id);if(!el)return;var b=btnOf(el);el.classList.toggle('rec',on);el.placeholder=on?'Ti ascolto…':'Svuota la mente…';if(b){b.classList.toggle('rec',on);if(on)b.classList.remove('mic');b.type='button';b.setAttribute('aria-label',on?'Ferma la dettatura':'Detta')}}
+  function done(){
+    var id=VC.on;VC.on='';clearTimeout(VC.quiet);ui2(id,false);
+    var el=document.getElementById(id),all=split(VC.fin);
+    if(el){el.value=all.length?'':VC.base;sync(el)}
+    if(!all.length)return;
+    var snap=JSON.stringify(st);all.forEach(function(t){capAdd(t)});save();render();
+    toastUndo(all.length===1?'Aggiunto: «'+all[0]+'»':'Aggiunte '+all.length+' voci',function(){st=JSON.parse(snap);save();render()})}
+  function stop(){if(VC.rec)try{VC.rec.stop()}catch(x){}}
+  function fallback(el,msg){VC.on='';ui2(el.id,false);el.value=VC.base;sync(el);el.focus();toast(msg)}
+  function start(el){
+    VC.base=el.value;VC.fin='';VC.tmp='';
+    if(!SR){el.focus();toast('Tocca il microfono della tastiera per dettare');return}
+    VC.on=el.id;el.value='';ui2(el.id,true);try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}
+    var r=new SR();VC.rec=r;r.lang='it-IT';r.continuous=true;r.interimResults=true;
+    r.onresult=function(e){var f='',tmp='';for(var i=0;i<e.results.length;i++){var x=e.results[i];if(x.isFinal)f+=(f?' . ':'')+x[0].transcript;else tmp+=x[0].transcript}VC.fin=f;VC.tmp=tmp;
+      var cur=document.getElementById(VC.on);if(cur)cur.value=(f.replace(/ \. /g,' · ')+(tmp?' '+tmp:'')).trim();
+      clearTimeout(VC.quiet);VC.quiet=setTimeout(stop,2500)};
+    r.onerror=function(e){var c=e&&e.error;if(c==='not-allowed'||c==='service-not-allowed'||c==='audio-capture'){var cur=document.getElementById(VC.on)||el;VC.rec=null;fallback(cur,'Microfono non disponibile qui: usa il microfono della tastiera')}};
+    r.onend=function(){VC.rec=null;if(!VC.on)return;if(VC.tmp)VC.fin=(VC.fin?VC.fin+' . ':'')+VC.tmp;VC.tmp='';done()};
+    try{r.start();VC.quiet=setTimeout(stop,7000)}catch(x){VC.rec=null;fallback(el,'Tocca il microfono della tastiera per dettare')}}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.vbtn');if(!b)return;var el=b.form&&b.form.querySelector('#ogginew,#dumpnew');if(!el)return;
+    if(VC.on){e.preventDefault();stop();return}
+    if(b.classList.contains('mic')||!el.value.trim()){e.preventDefault();start(el)}},true);
+})();
 
 /* ---- inserire un blocco toccando lo schedule ---- */
 function newCands(date){
