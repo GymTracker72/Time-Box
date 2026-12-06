@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-06-1928">
+<meta name="tb-build" content="2026-12-06-1933">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -1603,6 +1603,12 @@ input.rec{color:var(--muted);font-style:italic}
 #dump .dday{font:700 13px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:14px 4px 6px}
 #dump .dday:first-child{padding-top:4px}
 #dump .ctag,#voci .ctag,.ctag{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* scheda voce: Annulla (ripristina) e Fatto in alto, come le altre schede */
+.sheet.ed .edh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 2px}
+.sheet.ed .edh b{font:700 17px/1.2 var(--body)}
+.sheet.ed .edb{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--soft);background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.12);padding:0}
+.sheet.ed .edb.ok{background:#ec4e4a;border-color:#ec4e4a;color:#fff}
 </style>
 
 <div class="wrap">
@@ -2656,6 +2662,7 @@ function editorHtml(i,sh){
     }
   }
   return '<div class="sheet-bg" data-act="sheet-bg"><div class="sheet prep bs ed" role="dialog" aria-label="Modifica voce">'+
+    '<div class="edh"><button type="button" class="edb" data-act="ed-cancel" aria-label="Annulla le modifiche"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>Voce</b><button type="button" class="edb ok" data-act="sheet-close" aria-label="Fatto"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>'+
     '<textarea class="bst" rows="1" data-chg="edit" data-f="text" placeholder="Titolo" aria-label="Titolo">'+esc(i.text)+'</textarea>'+
     itemChips(i)+
     (i.sub?subHtml(i):subBtn(i))+notesHtml(i)+
@@ -2663,7 +2670,7 @@ function editorHtml(i,sh){
     (sm?'<div class="sm2 edsm">'+sm+'</div>':'')+
     schedBlock+
     (sh.err&&!schedBlock?'<div class="note" style="margin:0">'+esc(sh.err)+'</div>':'')+
-    '<button class="'+(schedBlock.indexOf('data-act="sheet-ok"')>=0?'mini':'btn')+'" data-act="sheet-close" type="button" style="align-self:center">'+(schedBlock.indexOf('data-act="sheet-ok"')>=0?'Chiudi':'Fatto')+'</button><div class="bsf" style="justify-content:center">'+(sh.confirm?'<button class="mini red" data-act="ed-del2" data-id="'+i.id+'" type="button">Conferma: cancella</button>':'<button class="mini red" data-act="ed-del" data-id="'+i.id+'" type="button">Elimina voce</button>')+'</div></div></div>';
+    '<button class="'+(schedBlock.indexOf('data-act="sheet-ok"')>=0?'mini':'btn')+'" data-act="ed-cancel" type="button" style="align-self:center">Annulla</button><div class="bsf" style="justify-content:center">'+(sh.confirm?'<button class="mini red" data-act="ed-del2" data-id="'+i.id+'" type="button">Conferma: cancella</button>':'<button class="mini red" data-act="ed-del" data-id="'+i.id+'" type="button">Elimina voce</button>')+'</div></div></div>';
 }
 function removeEverywhere(id){Object.keys(st.days).forEach(function(k){removeFromDay(st.days[k],id)})}
 function scheduleItem(i,date,s,n,kind,repl){
@@ -2684,7 +2691,7 @@ function markSched(date,ref,bid){ui.lsN=1;ui.ls={date:date,ref:ref||'',bid:bid||
 function openItem(i){
   var sh=openSheet(i);
   if(sh.ex){var dd=st.days[sh.date],b=dd&&dd.blocks.filter(function(x){return x.ref===i.id})[0];if(b)return openBlk(b,sh.date)}
-  sh.mode='edit';sh.confirm=false;return sh;
+  sh.mode='edit';sh.confirm=false;try{sh.snap=JSON.stringify(st)}catch(x){}return sh;
 }
 function openSheet(i){
   /* se la voce è già in calendario, la scheda parte dalla data, dall'ora e dalla durata esistenti */
@@ -4808,6 +4815,7 @@ document.addEventListener('click',function(e){
     case 'blk-slip':var bsl=d.blocks.filter(function(x){return x.id===id})[0];if(bsl){var se=slipBlock(bsl);if(se)toast(se)}break;
     case 'sheet-bg':if(e.target===t&&Date.now()-lastDateTs>900){if(ui.sheet&&ui.sheet.mode==='scopeq'){var qx0=extFind(ui.sheet.id);if(qx0){qx0.s=ui.sheet.os;qx0.n=ui.sheet.on;icSave()}}ui.sheet=null}break;
     case 'p-top':try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){window.scrollTo(0,0)}return;
+    case 'ed-cancel':if(ui.sheet&&ui.sheet.mode==='edit'&&ui.sheet.snap){try{st=JSON.parse(ui.sheet.snap);save()}catch(x){}}ui.sheet=null;break;
     case 'sheet-close':ui.sheet=null;break;
     case 'nc-open':newCalOpen();return;
     case 'ec-open':ecOpen(t.getAttribute('data-k'));return;
