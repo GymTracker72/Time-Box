@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-07-0924">
+<meta name="tb-build" content="2026-12-07-2248">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -6403,7 +6403,20 @@ function quickAdd(){var oi=document.getElementById('ogginew');if(!oi)return fals
   oi.value='';capAdd(ot);render();return true}
 document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='ogginew')quickAdd()});
 /* scorrimento orizzontale in Oggi: sinistra = giorno dopo, destra = giorno prima */
-(function(){var x0=0,y0=0,xl=0,yl=0,t0=0,ok=false,drag=false,el=null,wk=false;
+(function(){var x0=0,y0=0,xl=0,yl=0,t0=0,ok=false,drag=false,el=null,wk=false,pv=null,pvS=0;
+  /* anteprima del giorno accanto: lo disegno davvero e ne tengo una copia affiancata, così lo scorrimento è continuo */
+  function pvDrop(){if(pv&&pv.parentNode)pv.parentNode.removeChild(pv);pv=null;pvS=0}
+  function pvMake(sg){
+    if(pvS===sg&&pv)return;pvDrop();if(!el)return;
+    var d0=st.date,W=el.offsetWidth,c=el.cloneNode(true),map={},gid=document.getElementById;
+    /* disegno il giorno accanto dentro la copia, senza toccare la pagina che il dito sta trascinando */
+    [].forEach.call(c.querySelectorAll('[id]'),function(n){map[n.id]=n});
+    document.getElementById=function(id){return map[id]||gid.call(document,id)};
+    try{st.date=addDays(d0,sg);var dd=day(st.date);renderTops(dd);renderSched(dd)}catch(x){}finally{document.getElementById=gid;st.date=d0}
+    var par=el.parentNode;if(getComputedStyle(par).position==='static')par.style.position='relative';
+    c.removeAttribute('id');c.setAttribute('aria-hidden','true');c.classList.add('swpv');
+    c.style.cssText='position:absolute;top:'+el.offsetTop+'px;left:'+(el.offsetLeft+sg*W)+'px;width:'+W+'px;pointer-events:none;transition:none;will-change:transform';
+    par.insertBefore(c,el.nextSibling);pv=c;pvS=sg;el.style.transition='none';try{fitBlocks()}catch(x){}}
   function reset(){if(el){el.style.transition='transform .18s,opacity .18s';el.style.transform='';el.style.opacity=''}drag=false}
   function start(e){
     ok=false;drag=false;if(!{oggi:1,plan:1,sett:1,mese:1,anno:1}[ui.mode]||ui.sheet||document.getElementById('quote')||e.touches.length!==1)return;
@@ -6416,7 +6429,7 @@ document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='ogg
     if(!ok)return;var p=e.touches[0];xl=p.clientX;yl=p.clientY;var dx=xl-x0,dy=yl-y0;
     if(!drag){if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.2){drag=true;if(el)el.style.transition='none'}else if(Math.abs(dy)>Math.abs(dx)*1.2&&Math.abs(dy)>14){ok=false;return}}
     if(document.body.classList.contains('ddrag')){ok=false;reset();return}
-    if(drag&&el){if(ui.mode==='plan'&&!wk){if(e.cancelable)e.preventDefault();el.style.transform='translate3d('+dx+'px,0,0)';return}
+    if(drag&&el){if(ui.mode==='plan'&&!wk){if(e.cancelable)e.preventDefault();if(dx)pvMake(dx<0?1:-1);el.style.transform='translate3d('+dx+'px,0,0)';if(pv)pv.style.transform='translate3d('+dx+'px,0,0)';return}
       el.style.transform='translateX('+Math.max(-90,Math.min(90,dx*.45))+'px)';el.style.opacity=String(1-Math.min(.35,Math.abs(dx)/500))}}
   function end(e){
     if(!ok)return;ok=false;
@@ -6426,12 +6439,16 @@ document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='ogg
     /* vista Giorno: la pagina segue il dito e scivola sul giorno accanto, come nel Calendario Apple */
     if(ui.mode==='plan'&&!wk&&el&&drag){
       var W=el.offsetWidth||window.innerWidth,go=Math.abs(dx)>W*0.28||flick,sg0=dx<0?1:-1,e0=el;drag=false;
-      if(!go){e0.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';e0.style.transform='translate3d(0,0,0)';return}
-      e0.style.transition='transform .16s cubic-bezier(.4,0,1,1)';e0.style.transform='translate3d('+(-sg0*W)+'px,0,0)';
+      var p0=pv;
+      if(!go||pvS!==sg0){var bk='transform .24s cubic-bezier(.2,.8,.2,1)';e0.style.transition=bk;e0.style.transform='translate3d(0,0,0)';if(p0){p0.style.transition=bk;p0.style.transform='translate3d(0,0,0)'}
+        setTimeout(function(){if(pv===p0)pvDrop();e0.style.transition='';e0.style.transform=''},260);return}
+      /* velocità del dito conservata: più veloce lo lanci, più breve l'animazione */
+      var rest=W-Math.abs(dx),vel=Math.abs(dx)/dt0,ms=Math.max(140,Math.min(320,rest/Math.max(vel,0.9)));
+      var tr='transform '+ms+'ms cubic-bezier(.2,.7,.3,1)';
+      e0.style.transition=tr;e0.style.transform='translate3d('+(-sg0*W)+'px,0,0)';if(p0){p0.style.transition=tr;p0.style.transform='translate3d('+(-sg0*W)+'px,0,0)'}
       setTimeout(function(){var sy0=window.scrollY;st.date=addDays(st.date,sg0);render();window.scrollTo(0,sy0);
-        e0.style.transition='none';e0.style.transform='translate3d('+(sg0*W)+'px,0,0)';void e0.offsetWidth;
-        e0.style.transition='transform .22s cubic-bezier(0,0,.2,1)';e0.style.transform='translate3d(0,0,0)';
-        setTimeout(function(){e0.style.transition='';e0.style.transform=''},240)},165);
+        var n=document.getElementById('plancols');if(n){n.style.transition='none';n.style.transform=''}if(e0!==n){e0.style.transition='';e0.style.transform=''}
+        pvDrop()},ms+10);
       return}
     reset();
     if(dt0>1500||(Math.abs(dx)<40&&!flick)||Math.abs(dx)<Math.abs(dy)*1.1)return;
