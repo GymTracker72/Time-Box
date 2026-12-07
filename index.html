@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="tb-build" content="2026-12-07-0908">
+<meta name="tb-build" content="2026-12-07-0924">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Box">
 <title>Time Box</title>
@@ -1616,6 +1616,12 @@ input.rec{color:var(--muted);font-style:italic}
 .nv .arow.act2 span{font:400 13px/1.3 var(--body);color:var(--muted)}
 .nv .xnote{padding:12px 16px 4px}.nv .xnote .lbl{display:block;font:700 12.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .nv .xnote .nvn{width:100%;padding:10px 12px;border-radius:14px;background:var(--bg)}
+
+/* ripetizione personalizzata stile scheda */
+.nv .arow.wdr{flex-wrap:wrap;gap:10px;padding-top:14px;padding-bottom:14px}
+.nv .wdc{display:flex;gap:6px;margin-left:auto}
+.nv .wdc1{width:36px;height:36px;border-radius:18px;border:0;background:var(--soft);color:var(--ink);font:600 15px/1 var(--body);padding:0}
+.nv .wdc1.on{background:#ec4e4a;color:#fff}
 </style>
 
 <div class="wrap">
@@ -1966,7 +1972,17 @@ function repEndRows(sh){if(!sh.rep)return '';var re=sh.rend||'n',rc=String(sh.rc
   else if(re==='c'){var n0=Math.max(2,Math.min(400,+rc||10)),co='';for(var k=2;k<=100;k++)co+='<option value="'+k+'"'+(k===n0?' selected':'')+'>'+k+' volte</option>';if(n0>100)co+='<option value="'+n0+'" selected>'+n0+' volte</option>';
     h+='<div class="arow rsub"><span class="an">Ripetizioni</span><span class="av">'+nvPill(n0+' volte','<select data-chg="sheet" data-f="rcount" aria-label="Numero di volte">'+co+'</select>')+'</span></div>'}
   return h}
-function repMore(sh){if(!sh.rep)return '';var x=repHtml(sh,true);return x?'<div class="bsc">'+x+'</div>':''}
+function repMore(sh){
+  /* ripetizione personalizzata nello stile delle schede (righe con menu, giorni come cerchi) */
+  if(sh.rep!=='c')return '';
+  var sp=specOf(sh),U={d:['giorno','giorni'],w:['settimana','settimane'],m:['mese','mesi'],y:['anno','anni']};
+  var fo=['d','w','m','y'].map(function(k){return '<option value="'+k+'"'+(sp.fq===k?' selected':'')+'>'+(k==='d'?'Ogni giorno':k==='w'?'Ogni settimana':k==='m'?'Ogni mese':'Ogni anno')+'</option>'}).join('');
+  var io='';for(var n=1;n<=30;n++)io+='<option value="'+n+'"'+(+sp.iv===n?' selected':'')+'>'+n+' '+U[sp.fq][n===1?0:1]+'</option>';
+  var h=selRow('Frequenza','sheet','rfq',fo,{d:'Giornaliera',w:'Settimanale',m:'Mensile',y:'Annuale'}[sp.fq])+
+    selRow('Ogni','sheet','riv',io,sp.iv+' '+U[sp.fq][+sp.iv===1?0:1]);
+  if(sp.fq==='w')h+='<div class="arow wdr"><span class="an">Nei giorni</span><span class="wdc">'+WDO.map(function(w){var on=sp.wd.indexOf(w)>=0;return '<button type="button" class="wdc1'+(on?' on':'')+'" data-act="rep-wd" data-d="'+w+'" aria-pressed="'+on+'" aria-label="'+WDL[w]+'">'+WDN[w].charAt(0).toUpperCase()+'</button>'}).join('')+'</span></div>';
+  if(sp.fq==='m'&&sh.date){var nn=nthOf(sh.date);h+=selRow('Nel mese','sheet','rmm','<option value="dom"'+(sp.mm==='dom'?' selected':'')+'>Il giorno '+parse(sh.date).getDate()+'</option><option value="nth"'+(sp.mm==='nth'?' selected':'')+'>Il '+(nn<0?'ultimo ':nn+'° ')+WDL[parse(sh.date).getDay()]+'</option>',sp.mm==='nth'?'Il '+(nn<0?'ultimo ':nn+'° ')+WDL[parse(sh.date).getDay()]:'Il giorno '+parse(sh.date).getDate())}
+  return '<div class="nvc">'+h+'</div><div class="sub" style="padding:0 10px">'+esc(repLabel(sp,sh.date).replace(/^./,function(c){return c.toUpperCase()}))+'</div>'}
 function repHtml(sh,noSel){
   var o=REPS.map(function(r){return '<option value="'+r[0]+'"'+((sh.rep||'')===r[0]?' selected':'')+'>'+r[1]+'</option>'}).join('');
   var h=noSel?'':'<label><span class="lbl">Ripeti</span><select data-chg="sheet" data-f="rep">'+o+'</select></label>';
@@ -5053,7 +5069,7 @@ document.addEventListener('change',function(e){
     if(f==='loc'&&sx2.src==='ic'){sx2.loc=v;if(e.type==='change'){if(v!==sx2.llq)sx2.ll='';sx2.ttMan=0;setTimeout(ttAutoRun,0)}return}
     if(f==='ts'||f==='te'){var tm2=/^(\d+):(\d+)/.exec(v||'');if(tm2){var q2=Math.round(((+tm2[1])*60+(+tm2[2])-S0)/5)/6;if(f==='ts'){var d2=+sx2.n;sx2.s=Math.max(0,Math.min(NSLOT-1/6,q2));sx2.n=d2}else sx2.n=Math.max(1/6,q2-+sx2.s)}var pl2=t.closest&&t.closest('.nvp'),ps2=pl2&&pl2.querySelector('span');if(ps2)ps2.textContent=v;if(f==='ts')render();return}
     sx2[f]=(f==='s'||f==='n')?+v:v;if(f==='date'){render();return}if(f==='title'||f==='loc'||f==='s'||f==='n')return}}
-  else if(c==='sheet'){if(!ui.sheet)return;if(f==='icc'&&v==='__new'){newCalOpen();return}if(f==='alsel'){var ac=alCur(ui.sheet),ix=+t.getAttribute('data-i')||0;if(v==='x')ac.splice(ix,1);else if(v==='')ac=[];else ac[ix]=+v;ui.sheet.al=ac.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(x,y){return x-y});render();return}ui.sheet[f]=v;if(f==='ts'||f==='te'){var tm=/^(\d+):(\d+)/.exec(v||'');if(tm){var q=Math.round(((+tm[1])*60+(+tm[2])-S0)/5)/6,sx=ui.sheet;if(f==='ts'){sx.s=Math.max(0,Math.min(NSLOT-1/6,q))}else sx.n=Math.max(1/6,q-+sx.s)}var pl=t.closest&&t.closest('.nvp'),ps=pl&&pl.querySelector('span');if(ps)ps.textContent=v;return}if(f==='e')ui.sheet.n=Math.max(1,+v-+ui.sheet.s);ui.sheet.err='';if(f==='src'){ui.sheet.frog=undefined;ui.sheet.tedit=false}if(f==='title')ui.sheet.tedit=true;if(f==='rep'||f==='rfq')repInit(ui.sheet);if(f==='loc'&&e.type==='change'){if(v!==ui.sheet.llq)ui.sheet.ll='';setTimeout(ttAutoRun,0)}if(f==='tt'){ui.sheet.ttMan=1;ui.sheet.ttAuto=0;ui.sheet.ttMsg=''}if(f==='who'||f==='title'||f==='note'||f==='loc'||f==='inv'||f==='url'||(f==='rcount'&&t.tagName!=='SELECT')||f==='name'||f==='riv'||f==='res')return;if(t.type==='date'&&t.closest&&t.closest('.nvp')){var dp=t.closest('.nvp'),dsp=dp.querySelector('span');if(dsp)dsp.textContent=v?nvDate(v):'Nessuna';return}if(t.type==='date'){lastDateTs=Date.now();setTimeout(render,350);return}}
+  else if(c==='sheet'){if(!ui.sheet)return;if(f==='icc'&&v==='__new'){newCalOpen();return}if(f==='alsel'){var ac=alCur(ui.sheet),ix=+t.getAttribute('data-i')||0;if(v==='x')ac.splice(ix,1);else if(v==='')ac=[];else ac[ix]=+v;ui.sheet.al=ac.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(x,y){return x-y});render();return}ui.sheet[f]=v;if(f==='ts'||f==='te'){var tm=/^(\d+):(\d+)/.exec(v||'');if(tm){var q=Math.round(((+tm[1])*60+(+tm[2])-S0)/5)/6,sx=ui.sheet;if(f==='ts'){sx.s=Math.max(0,Math.min(NSLOT-1/6,q))}else sx.n=Math.max(1/6,q-+sx.s)}var pl=t.closest&&t.closest('.nvp'),ps=pl&&pl.querySelector('span');if(ps)ps.textContent=v;return}if(f==='e')ui.sheet.n=Math.max(1,+v-+ui.sheet.s);ui.sheet.err='';if(f==='src'){ui.sheet.frog=undefined;ui.sheet.tedit=false}if(f==='title')ui.sheet.tedit=true;if(f==='rep'||f==='rfq')repInit(ui.sheet);if(f==='loc'&&e.type==='change'){if(v!==ui.sheet.llq)ui.sheet.ll='';setTimeout(ttAutoRun,0)}if(f==='tt'){ui.sheet.ttMan=1;ui.sheet.ttAuto=0;ui.sheet.ttMsg=''}if(f==='who'||f==='title'||f==='note'||f==='loc'||f==='inv'||f==='url'||(f==='rcount'&&t.tagName!=='SELECT')||f==='name'||(f==='riv'&&t.tagName!=='SELECT')||f==='res')return;if(t.type==='date'&&t.closest&&t.closest('.nvp')){var dp=t.closest('.nvp'),dsp=dp.querySelector('span');if(dsp)dsp.textContent=v?nvDate(v):'Nessuna';return}if(t.type==='date'){lastDateTs=Date.now();setTimeout(render,350);return}}
   else if(c==='deleg'){var dx=d.deleg.filter(function(x){return x.id===id})[0];if(dx)dx[f]=v}
   else if(c==='rana'){d.rana[f]=v;if(ui.sheet&&ui.sheet.mode==='rana'&&f!=='goal'){save();return}}
   else if(c==='goal'){var lv=t.getAttribute('data-lv'),ar=t.getAttribute('data-a'),per=gKey(lv,lv==='O'?thuOf(st.date):st.date);
